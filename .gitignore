@@ -2,6 +2,9 @@
 node_modules/
 .next/
 out/
+*.tsbuildinfo
+test-results/
+playwright-report/
 
 # Python
 .venv/

@@ -45,15 +45,17 @@ Initially expose the app only on the host computer. Local network access belongs
 
 ## Starting Point
 
-Stage 2 infrastructure is implemented: FastAPI in `backend/`, temporary HTML and assets, Dockerfile, Compose and start/stop scripts. The user resolved Docker access and reported successful manual operation, authorizing stage 3. No database, authentication or Next.js frontend yet.
+Stage 4 is implemented: static Next.js frontend in `frontend/`, served by FastAPI in `backend/`, with a weekly demo board, workouts A–D and per-set suggestions. Docker builds the frontend in a separate Node stage; the running container has Python only. No database, authentication, editing or drag and drop yet.
 
-Stage 3 proposes the database in `docs/schema.json` and `docs/DATABASE.md`, pending explicit user approval. The JSON is a relational design document, not an executable migration or JSON Schema. Do not implement the database or start stage 4 until the relevant approvals.
+Stage 3 modeling in `docs/schema.json` and `docs/DATABASE.md` was conceptually approved by the user. The JSON is a relational design document, not an executable migration or JSON Schema. Stage 4 is awaiting user confirmation before stage 5 (login).
 
 Commands from the repository root:
 - Linux/macOS: `./scripts/start.sh` and `./scripts/stop.sh`.
 - Windows PowerShell: `.\scripts\start.ps1` and `.\scripts\stop.ps1`.
 - Compose configuration: `docker compose config --quiet`.
 - Backend checks from `backend/`: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`.
+- Frontend commands from `frontend/` (Node 26 LTS): `npm ci`, `npm run build`, `npm test`, `npm run lint`, `npm run typecheck`.
+- Browser checks from `frontend/`, with the app running on port 8000: `npx playwright install chromium`, then `npm run test:browser`.
 
 ## Color Scheme
 

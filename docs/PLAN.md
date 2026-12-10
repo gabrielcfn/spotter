@@ -29,7 +29,7 @@
 
 ## Definições pendentes
 
-- Regras funcionais consolidadas. Plano aprovado pelo usuário; proposta de modelagem em `docs/schema.json` e `docs/DATABASE.md` aguarda aprovação específica, incluindo os detalhes técnicos nela destacados.
+- Regras funcionais consolidadas. Plano e modelagem revisada em `docs/schema.json` e `docs/DATABASE.md` aprovados pelo usuário. A aprovação da modelagem é conceitual/documental; implementação e testes do banco permanecem nas etapas posteriores.
 
 ## Regra de execução
 
@@ -104,6 +104,7 @@ Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemp
 - Não foram fornecidos resultados individuais de todos os passos do roteiro, especialmente do arquivo de teste no volume e do fluxo de falha/recuperação no navegador; não tratar esses casos como comprovados individualmente. As limitações anteriores permanecem como histórico das verificações do agente.
 - A persistência deverá ser comprovada novamente com o banco real nas etapas 6 e 7.
 - Etapa 3 autorizada pelo usuário; documentação da proposta produzida abaixo, sem implementação do banco.
+- Complemento posterior: na etapa 4, o agente validou build/inicialização Docker, parada real, recriação do serviço e preservação de arquivo temporário no volume; a pendência de infraestrutura foi encerrada sem implementar banco. Ver registro da etapa 4.
 
 ## 3. Modelagem do banco
 
@@ -116,7 +117,7 @@ Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemp
 - [x] Definir validações de datas locais, ordenação diária sem horário, séries, repetições e cargas inteiras não negativas.
 - [x] Modelar unicidade de treino do programa por data e usuário, incluindo movimentações, e limite de 26 treinos por programa.
 - [x] Definir sugestão da primeira letra disponível de A a Z, liberação por renomeação e remoção com confirmação, preservando histórico e agendamento de hoje sem depender da existência do modelo excluído.
-- [ ] Obter aprovação do usuário antes de implementar o esquema.
+- [x] Obter aprovação do usuário antes de implementar o esquema.
 
 Aceite: esquema JSON válido, relacionamentos e regras documentados e aprovados antes da implementação do banco e das sessões que dependam dele.
 
@@ -142,22 +143,62 @@ Aceite: esquema JSON válido, relacionamentos e regras documentados e aprovados 
 
 ### Estado e ponto de retomada
 
-- Proposta da etapa 3 produzida e verificada documentalmente, aguardando aprovação explícita do usuário. O aceite completo da etapa depende dessa aprovação.
-- Para revisar: ler `docs/DATABASE.md` junto de `docs/schema.json`, especialmente os detalhes técnicos propostos para aprovação.
-- Após aprovação, registrar a decisão e iniciar a etapa 4 somente mediante confirmação. Usar a estrutura aprovada para os dados demonstrativos do frontend, sem implementar a API de persistência antecipadamente.
+- Modelagem revisada aprovada pelo usuário após esclarecimento de que a avaliação é conceitual/documental. Etapa 3 concluída; etapa 4 autorizada na mesma confirmação.
+- `docs/schema.json` marcado como aprovado, sem criar banco, migração ou endpoints de persistência.
+- A aprovação não equivale a teste de integridade em SQLite; ajustes identificados na implementação devem ser registrados e mudanças de regra devem voltar à aprovação.
+- Estrutura aprovada usada como referência para os dados demonstrativos do frontend, sem implementar a API de persistência antecipadamente.
 - Na etapa 5, implementar somente a persistência mínima de usuários/sessões necessária ao login, conforme esquema aprovado. Na etapa 6, completar a inicialização e as operações do domínio.
 
 ## 4. Frontend demonstrativo
 
-- [ ] Criar `frontend/` com Next.js, TypeScript e exportação estática, sem recursos que exijam servidor Node em produção.
-- [ ] Montar quadro semanal com sete colunas, de segunda-feira a domingo, datas locais e treinos demonstrativos A, B, C e D.
-- [ ] Usar um programa mockado inicialmente ativo e agendamentos por usuário, sem controles de múltiplos programas nesta etapa.
-- [ ] Exibir exercícios e sugestões por série, com repetições e cargas inteiras em kg, em layout adaptado a telas pequenas.
-- [ ] Integrar o build estático ao container e ao FastAPI, substituindo o HTML temporário.
-- [ ] Adicionar testes de componentes e integração da página com dados demonstrativos.
-- [ ] Validar build, verificação de tipos e entrega dos assets pelo FastAPI.
+- [x] Criar `frontend/` com Next.js, TypeScript e exportação estática, sem recursos que exijam servidor Node em produção.
+- [x] Montar quadro semanal com sete colunas, de segunda-feira a domingo, datas locais e treinos demonstrativos A, B, C e D.
+- [x] Usar um programa mockado inicialmente ativo e agendamentos por usuário, sem controles de múltiplos programas nesta etapa.
+- [x] Exibir exercícios e sugestões por série, com repetições e cargas inteiras em kg, em layout adaptado a telas pequenas.
+- [x] Integrar o build estático ao container e ao FastAPI, substituindo o HTML temporário.
+- [x] Adicionar testes de componentes e integração da página com dados demonstrativos.
+- [x] Validar build, verificação de tipos e entrega dos assets pelo FastAPI.
 
 Aceite: `/` apresenta o quadro de demonstração; assets carregam corretamente e o container não precisa de Node em execução.
+
+### Registro de execução
+
+- Criado `frontend/` com Next.js 16.5.1, React 19.3.1, TypeScript 6.0.3, Node 26.15.0 LTS e `package-lock.json`. Exportação estática em `frontend/out/`, sem fontes remotas ou serviços externos para a interface.
+- Quadro de segunda a domingo, destaque de hoje, navegação demonstrativa entre semanas e retorno para hoje. Datas locais calculadas após hidratação, sem usar a data do build ou conversão UTC para as datas do calendário.
+- Programa inicial ativo com treinos A–D, cada um com três exercícios e três séries sugeridas por exercício, incluindo exemplo de carga zero. Agendamentos mockados pertencem ao usuário e guardam cópias independentes dos valores do modelo.
+- Demonstração distribui os quatro treinos de hoje em diante na semana atual, concentrando treinos distintos no mesmo dia quando necessário; outras semanas ficam vazias. Não há agendamento persistente, login, edição, drag and drop ou gestão de outros programas.
+- Cards expansíveis com tabelas de séries/repetições/kg, estado vazio por dia, aviso explícito de demonstração sem prescrição e sem salvamento.
+- Layout responsivo com rolagem horizontal limitada ao quadro. Em telas estreitas, a posição inicial destaca hoje horizontalmente sem deslocar a página verticalmente. Link de salto, labels, tabelas e controles por teclado.
+- Dockerfile ganhou estágio separado de build Node. Apenas a exportação vai para o runtime Python, mantendo usuário sem privilégios, volume `/data`, healthcheck e publicação somente em `127.0.0.1`.
+- FastAPI passou a servir a exportação estática; `/api` é subaplicação montada antes do frontend, com redirecionamento explícito de `/api` para `/api/`. API desconhecida continua retornando 404 JSON e não HTML.
+- Removidos somente os arquivos da página temporária da etapa 2, agora substituídos pelo frontend.
+- Atualizados README, `.gitignore`, `.dockerignore`, instruções de backend/raiz e criado `frontend/AGENTS.md` com comandos e limites desta etapa.
+- Testes unitários/de componentes em `frontend/tests/`, navegador em `frontend/tests/browser/`; testes do backend adaptados para a nova entrega estática, incluindo exportação real.
+
+### Verificações e limitações
+
+- `npm ci`: instalação reproduzível aprovada, inclusive no estágio Docker; auditoria de instalação informou zero vulnerabilidades.
+- `npm test`: **17 testes aprovados**, incluindo limites de semana/mês/ano, mudança de horário de verão, cópias independentes, carga zero, ausência de duplicatas e dias passados nos mocks, múltiplos treinos por dia, navegação e tabelas por série. Executados também com `TZ=America/New_York`.
+- `npm run lint`, `npm run typecheck` e `npm run build`: aprovados. O build confirmou página estática e gerou `out/`; typecheck gera os tipos de rotas antes de executar TypeScript.
+- `uv run --locked pytest`: **21 testes aprovados**, incluindo API, estáticos fictícios, assets do export real, isolamento de `/api`, 404 e scripts POSIX/PowerShell.
+- `uv run ruff check .` e `uv run ruff format --check .`: aprovados.
+- `git diff --check`: aprovado. JSON da modelagem validado novamente, com 10 tabelas e estado de aprovação conceitual registrado.
+- `npm run test:browser`: **9 testes aprovados** em Chromium contra o container real, em 1600×1000, 390×844 e 320×740. Cobrem hidratação, datas locais, expansão, navegação, ausência de transbordamento antes/depois de expandir, assets, API e salto por teclado.
+- Datas locais verificadas também em `America/Los_Angeles` e `Pacific/Auckland` para o mesmo instante UTC, com dias locais diferentes. Sem exceções JavaScript nos fluxos testados.
+- `./scripts/start.sh`: build Docker completo e healthcheck aprovados. Runtime verificado sem executável Node e com UID não root; `docker compose ps` confirmou `healthy` e bind somente em loopback.
+- Parada real por `./scripts/stop.sh` tornou o serviço indisponível. Um arquivo de teste com nome único em `/data` persistiu após parar/recriar o container e foi removido ao finalizar; nenhum dado do usuário foi apagado e nenhum banco foi criado.
+- Diagnósticos do ambiente: a sessão do agente ainda não possuía o grupo Docker na lista de grupos do processo, embora `id -nG gabrielcfn` e `getent group docker` confirmassem a associação já feita pelo usuário. Comandos Docker executados com `sg docker -c`, sem alterar permissões ou usar sudo.
+- Node e bibliotecas de runtime do navegador ausentes foram obtidos em `/tmp/opencode`; `libatomic1`, `libnspr4`, `libnss3` e `libasound2t64` foram apenas extraídos nesse diretório e carregados por `LD_LIBRARY_PATH`, sem instalação no sistema. Chromium também ficou no diretório temporário.
+- Compatibilidade comprovada: `eslint-config-next` rejeitou TypeScript 7 e seus plugins rejeitaram ESLint 10. Usadas as versões compatíveis TypeScript 6.0.3 e ESLint 9.39.5, sem `--force` ou `--legacy-peer-deps`. O npm avisa que ESLint 9 está fora de suporte; é dependência apenas de desenvolvimento/build e não vai para o runtime. Atualizar quando a cadeia oficial do Next aceitar ESLint 10.
+- Regressões corrigidas com evidência: `/api` sem barra caía no 404 HTML do estático; passou a redirecionar para a subaplicação. Cabeçalho transbordava em 320 px; tamanhos móveis ajustados. Captions visualmente ocultos tinham o `BODY` como referência absoluta e causavam transbordamento ao expandir; ancorados no exercício, com teste de navegador de regressão.
+- Verificação visual de capturas desktop/mobile feita durante a execução. Testes de navegador limitados ao Chromium; Safari/Firefox e execução nativa no macOS não foram validados.
+
+### Estado e ponto de retomada
+
+- Etapa 4 implementada e verificada, aguardando confirmação do usuário antes de iniciar a etapa 5.
+- Aplicação deixada em execução em `http://127.0.0.1:8000` para avaliação manual. Pode reconstruir/iniciar com `./scripts/start.sh` e parar com `./scripts/stop.sh`; nenhuma alteração de dados é salva pela demonstração.
+- Roteiro manual: verificar sete colunas e destaque de hoje, abrir “Ver exercícios” nos quatro treinos, conferir séries/repetições/kg e carga zero no treino D; navegar para outra semana vazia e voltar com “Hoje”; em tela estreita, deslizar o quadro horizontalmente.
+- Próximo ponto de partida, somente após confirmação: etapa 5, login `user` / `password`, sessão persistente revogável e proteção dos endpoints privados. Usar a modelagem aprovada para usuários/sessões; não antecipar CRUD de treinos ou gestão de programas.
 
 ## 5. Login de demonstração
 

@@ -1,12 +1,23 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import FRONTEND_DIR, create_app
 
 
 @pytest.fixture
-def client():
-    with TestClient(app) as client:
+def client(tmp_path):
+    (tmp_path / "index.html").write_text(
+        '<html lang="pt-BR"><h1>Spotter</h1><script src="/_next/app.js"></script>'
+        '<link rel="stylesheet" href="/_next/style.css"></html>'
+    )
+    (tmp_path / "404.html").write_text("<h1>Página não encontrada</h1>")
+    assets = tmp_path / "_next"
+    assets.mkdir()
+    (assets / "app.js").write_text("console.log('Spotter');")
+    (assets / "style.css").write_text("body { color: #0e7c7b; }")
+    with TestClient(create_app(tmp_path)) as client:
         yield client
 
 
@@ -24,16 +35,14 @@ def test_home(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert '<html lang="pt-BR">' in response.text
-    assert 'src="/assets/health.js"' in response.text
-    assert 'href="/assets/style.css"' in response.text
-    assert 'role="status"' in response.text
+    assert 'src="/_next/app.js"' in response.text
 
 
 @pytest.mark.parametrize(
     ("path", "content_type", "content"),
     [
-        ("/assets/style.css", "text/css", "#0e7c7b"),
-        ("/assets/health.js", "text/javascript", 'fetch("/api/health"'),
+        ("/_next/style.css", "text/css", "#0e7c7b"),
+        ("/_next/app.js", "text/javascript", "Spotter"),
     ],
 )
 def test_assets(client, path, content_type, content):
@@ -44,16 +53,21 @@ def test_assets(client, path, content_type, content):
     assert content in response.text
 
 
-@pytest.mark.parametrize(
-    "path",
-    ["/api/missing", "/api", "/assets/missing.js", "/missing"],
-)
-def test_unknown_routes_do_not_return_home(client, path):
+@pytest.mark.parametrize("path", ["/api/missing", "/api", "/api/"])
+def test_unknown_api_routes_do_not_return_html(client, path):
     response = client.get(path)
 
     assert response.status_code == 404
     assert response.headers["content-type"] == "application/json"
     assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("path", ["/missing", "/_next/missing.js"])
+def test_unknown_static_routes_return_404(client, path):
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert "Página não encontrada" in response.text
 
 
 def test_api_rejects_wrong_method(client):
@@ -64,4 +78,30 @@ def test_openapi_contains_only_api_endpoints(client):
     response = client.get("/api/openapi.json")
 
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/api/health"}
+    assert set(response.json()["paths"]) == {"/health"}
+
+
+def test_api_works_without_frontend_build(tmp_path):
+    with TestClient(create_app(tmp_path / "not-built")) as client:
+        assert client.get("/api/health").json() == {"status": "ok"}
+        assert client.get("/api/missing").status_code == 404
+
+
+@pytest.mark.skipif(
+    not (FRONTEND_DIR / "index.html").exists(),
+    reason="Executar npm run build em frontend/ para validar a exportação real",
+)
+def test_real_frontend_export():
+    with TestClient(create_app()) as client:
+        response = client.get("/")
+        assert response.status_code == 200
+        assert "Quadro semanal" in response.text
+        assert '<html lang="pt-BR">' in response.text
+        assets = set(
+            re.findall(r'(?:src|href)="(/_next/[^"]+\.(?:js|css))"', response.text)
+        )
+        assert assets
+        for asset in assets:
+            assert client.get(asset).status_code == 200, asset
+        assert client.get("/missing").status_code == 404
+        assert client.get("/api/missing").json() == {"detail": "Not Found"}

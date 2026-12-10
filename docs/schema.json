@@ -1,7 +1,7 @@
 {
   "format": "spotter-relational-proposal",
   "version": 1,
-  "status": "pending_user_approval",
+  "status": "approved",
   "description": "Proposta relacional, não JSON Schema nem migração executável. Regras complementares em DATABASE.md.",
   "database": {
     "engine": "SQLite",

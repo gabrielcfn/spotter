@@ -1,6 +1,6 @@
 # Proposta de banco
 
-Estado: **aguardando aprovação**. Esta etapa não cria tabelas, migrações, dependências ou endpoints.
+Estado: **modelagem conceitual aprovada pelo usuário**. A aprovação autoriza usar a proposta nas próximas etapas; não representa validação de um banco implementado. A etapa 3 não criou tabelas, migrações, dependências ou endpoints.
 
 `schema.json` descreve tabelas, colunas, chaves e restrições propostas. É um documento relacional legível, não um JSON Schema para validar payloads nem SQL executável. As regras abaixo também fazem parte da proposta.
 
@@ -134,4 +134,4 @@ Nas etapas 6–7, validar desde já que o banco aceita vários programas e rejei
 
 Nesta etapa verificar somente JSON, coerência das referências e cobertura documental. Não criar banco nem marcar testes de persistência como executados.
 
-Pontos técnicos propostos para aprovação junto do esquema: exclusão lógica de treinos, cópias por ocorrência, composição da ordem com itens locais, nomes repetidos/normalização de letras, listas vazias durante edição, fuso do navegador e sessões de 24 horas. Esses detalhes não substituem regras já aprovadas e podem ser ajustados antes da implementação.
+Decisões técnicas incluídas na aprovação conceitual: exclusão lógica de treinos, cópias por ocorrência, composição da ordem com itens locais, nomes repetidos/normalização de letras, listas vazias durante edição, fuso do navegador e sessões de 24 horas. A implementação e os testes poderão identificar necessidade de ajustes; mudanças de regra devem voltar à aprovação do usuário.
