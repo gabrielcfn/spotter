@@ -64,3 +64,5 @@ Supporting text / labels - Stone Gray: #6B7280
 
 All documents for planning and executing this project will be in the docs/ directory.
 Please review the docs/PLAN.md document before proceeding.
+
+Work one stage at a time. Record changes, verification results, limitations and the next starting point in `docs/PLAN.md`. At the end of each stage, stop and wait for the user's confirmation before starting the next. The database model also requires explicit approval before implementation.

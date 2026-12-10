@@ -25,7 +25,14 @@
 
 ## Definições pendentes
 
-- Nenhuma definição funcional pendente identificada nesta revisão. A aprovação do plano para implementação e a aprovação específica da modelagem continuam necessárias.
+- Nenhuma definição funcional pendente identificada nesta revisão. Plano aprovado pelo usuário; a aprovação específica da modelagem continua necessária.
+
+## Regra de execução
+
+- Executar uma etapa por vez.
+- Registrar neste arquivo alterações realizadas, verificações, limitações e ponto de partida para a próxima etapa.
+- Ao concluir cada etapa, parar e aguardar confirmação do usuário antes de iniciar a seguinte.
+- A autorização para trabalhar aprova o plano, mas não elimina as confirmações entre etapas nem a aprovação específica da modelagem.
 
 ## 1. Planejamento
 
@@ -33,10 +40,20 @@
 - [x] Detalhar etapas, testes e critérios de aceite neste documento.
 - [x] Registrar as respostas do usuário e revisar a sequência das etapas.
 - [x] Resolver as definições pendentes.
-- [ ] Obter aprovação do usuário antes de implementar.
-- [ ] Criar ou atualizar `AGENTS.md` nos diretórios trabalhados, descrevendo o código existente e os comandos relevantes.
+- [x] Obter aprovação do usuário antes de implementar.
+- [x] Criar ou atualizar `AGENTS.md` nos diretórios trabalhados, descrevendo o código existente e os comandos relevantes.
 
 Aceite: regras pendentes resolvidas e plano aprovado pelo usuário. A modelagem de dados terá aprovação específica na etapa 3.
+
+### Registro de conclusão
+
+- Plano aprovado pelo usuário na autorização para iniciar o trabalho.
+- Requisitos e regras de negócio consolidados em `AGENTS.md` e neste plano, incluindo anotações posteriores.
+- Instruções revisadas em `docs/AGENTS.md`; documentação ainda é o único conteúdo funcional do projeto e não há comandos de aplicação a registrar nesta etapa.
+- Regra de execução com parada obrigatória entre etapas registrada no `AGENTS.md` principal e neste documento.
+- Verificação: revisão documental de escopo, sequência e critérios de aceite; testes de aplicação não se aplicam, pois não houve implementação.
+- Estado: etapa 1 concluída, aguardando confirmação do usuário para iniciar a etapa 2.
+- Próximo ponto de partida: inspecionar ferramentas disponíveis (Python, `uv`, Docker e Compose), criar infraestrutura e backend inicial conforme a etapa 2. Não implementar banco, frontend ou login nessa etapa.
 
 ## 2. Infraestrutura e backend inicial
 
