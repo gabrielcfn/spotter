@@ -6,7 +6,11 @@
 - Um container Docker, com build do frontend em estágio separado e Python gerenciado com `uv`.
 - SQLite em volume persistente; sem serviços externos.
 - Login de demonstração com `user` / `password`; modelo preparado para múltiplos usuários.
-- Um quadro e um programa por usuário no MVP. Inicializar um programa mockado com quatro treinos: A, B, C e D. Quatro é a quantidade inicial; o limite é de 26 treinos por programa.
+- O quadro é apenas a visualização semanal dos agendamentos e anotações do usuário; não há entidade `boards`.
+- Banco preparado para vários programas por usuário, com no máximo um ativo. No MVP inicial, fornecer um programa mockado inicialmente ativo com quatro treinos: A, B, C e D; limite de 26 treinos não excluídos por programa.
+- Agendar treinos completos, não exercícios avulsos, somente do programa ativo e para hoje/futuro. O quadro mantém visíveis hoje e o histórico de programas anteriores.
+- Trocar o programa ativo exige confirmação para remover agendamentos do programa anterior a partir de amanhã, preservando hoje, histórico e anotações. Cancelar não altera nada.
+- Criação e controles de outros programas ficam preparados no banco, mas sua API/interface serão entregues somente na nova etapa 9, após a etapa de rede local.
 - Um programa contém diversos treinos; cada treino contém diversos exercícios. Nomes e exercícios são livremente editáveis.
 - Ao criar um treino, sugerir a primeira letra disponível de A a Z, preenchendo lacunas: A, B e D sugerem C. Renomear A para “Peito” libera A novamente. Ao atingir 26 treinos, bloquear o botão de criação e novas inclusões no backend.
 - O treino do programa fornece sugestões. No calendário, permitir registrar exercícios, repetições e cargas efetivamente realizados naquele dia.
@@ -25,7 +29,7 @@
 
 ## Definições pendentes
 
-- Nenhuma definição funcional pendente identificada nesta revisão. Plano aprovado pelo usuário; a aprovação específica da modelagem continua necessária.
+- Regras funcionais consolidadas. Plano aprovado pelo usuário; proposta de modelagem em `docs/schema.json` e `docs/DATABASE.md` aguarda aprovação específica, incluindo os detalhes técnicos nela destacados.
 
 ## Regra de execução
 
@@ -63,7 +67,7 @@ Aceite: regras pendentes resolvidas e plano aprovado pelo usuário. A modelagem 
 - [x] Criar scripts de início e parada para Linux/macOS e Windows em `scripts/`.
 - [x] Documentar execução e testes em um README mínimo.
 - [x] Testar resposta da API, página inicial e separação entre rotas de API e arquivos estáticos.
-- [ ] Validar build e inicialização com Docker, quando disponível.
+- [x] Validar build e inicialização com Docker, quando disponível (funcionamento manual geral informado pelo usuário; ver registro abaixo).
 
 Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemplo e o resultado da chamada à API; parar o serviço não apaga dados.
 
@@ -95,31 +99,59 @@ Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemp
 
 ### Estado e ponto de retomada
 
-- Etapa 2 implementada, com validação parcial por limitações do ambiente; não declarar o aceite integral antes de validar o container e a página no navegador.
-- Para retomar: habilitar a integração da distribuição no Docker Desktop, confirmar `docker info` e executar `./scripts/start.sh`. Abrir `http://127.0.0.1:8000`, confirmar a resposta da API e testar “Consultar novamente”.
-- Validar persistência sem antecipar o banco: criar um arquivo de teste em `/data` pelo container, parar e iniciar pelos scripts e confirmar que o arquivo permanece; remover somente esse arquivo de teste depois.
-- Registrar os resultados e marcar a validação Docker apenas após executá-la.
-- Parar e aguardar confirmação do usuário antes da etapa 3. Próxima etapa: produzir apenas `docs/schema.json` e `docs/DATABASE.md` para aprovação, sem implementar o banco.
+- Após o registro inicial, o usuário habilitou o acesso ao Docker e forneceu `docker info` com servidor acessível, sem erros. Em seguida, informou “tudo parece ok por enquanto” após o roteiro manual e autorizou prosseguir.
+- Etapa 2 aceita pelo usuário para continuidade. A marcação de build/inicialização representa seu relato manual de funcionamento, não uma nova execução automatizada pelo agente.
+- Não foram fornecidos resultados individuais de todos os passos do roteiro, especialmente do arquivo de teste no volume e do fluxo de falha/recuperação no navegador; não tratar esses casos como comprovados individualmente. As limitações anteriores permanecem como histórico das verificações do agente.
+- A persistência deverá ser comprovada novamente com o banco real nas etapas 6 e 7.
+- Etapa 3 autorizada pelo usuário; documentação da proposta produzida abaixo, sem implementação do banco.
 
 ## 3. Modelagem do banco
 
-- [ ] Propor esquema em `docs/schema.json`.
-- [ ] Documentar em `docs/DATABASE.md` entidades, relacionamentos, restrições, inicialização e persistência.
-- [ ] Separar sugestões do programa, agendamentos e dados realizados por exercício e por série.
-- [ ] Modelar atualização apenas a partir de amanhã, preservação de hoje e do histórico e precedência por campo de exercício/série; remoção estrutural no programa prevalece nos agendamentos futuros, inclusive personalizados.
-- [ ] Cobrir usuários, quadro, programa, treinos, exercícios, séries, agendamentos, anotação diária e anotações retrospectivas separadas.
-- [ ] Definir inicialização idempotente do programa mockado com A, B, C e D, sem sobrescrever edições do usuário nem recriar treinos excluídos.
-- [ ] Definir validações de datas locais, ordenação diária sem horário, séries, repetições e cargas inteiras não negativas.
-- [ ] Modelar unicidade de treino do programa por data e quadro, incluindo movimentações, e limite de 26 treinos por programa.
-- [ ] Definir sugestão da primeira letra disponível de A a Z, liberação por renomeação e remoção com confirmação, preservando histórico e agendamento de hoje sem depender da existência do modelo excluído.
+- [x] Propor esquema em `docs/schema.json`.
+- [x] Documentar em `docs/DATABASE.md` entidades, relacionamentos, restrições, inicialização e persistência.
+- [x] Separar sugestões do programa, agendamentos e dados realizados por exercício e por série.
+- [x] Modelar atualização apenas a partir de amanhã, preservação de hoje e do histórico e precedência por campo de exercício/série; remoção estrutural no programa prevalece nos agendamentos futuros, inclusive personalizados.
+- [x] Cobrir usuários, programas com no máximo um ativo, treinos, exercícios, séries, agendamentos por usuário, anotação diária e anotações retrospectivas separadas, sem entidade de quadro.
+- [x] Definir inicialização idempotente do programa mockado com A, B, C e D, sem sobrescrever edições do usuário nem recriar treinos excluídos.
+- [x] Definir validações de datas locais, ordenação diária sem horário, séries, repetições e cargas inteiras não negativas.
+- [x] Modelar unicidade de treino do programa por data e usuário, incluindo movimentações, e limite de 26 treinos por programa.
+- [x] Definir sugestão da primeira letra disponível de A a Z, liberação por renomeação e remoção com confirmação, preservando histórico e agendamento de hoje sem depender da existência do modelo excluído.
 - [ ] Obter aprovação do usuário antes de implementar o esquema.
 
 Aceite: esquema JSON válido, relacionamentos e regras documentados e aprovados antes da implementação do banco e das sessões que dependam dele.
+
+### Registro de execução
+
+- Criados `docs/schema.json` e `docs/DATABASE.md`; instruções da raiz e de `docs/` atualizadas para refletir o estado da proposta.
+- Proposta revisada para 10 tabelas: usuários, programas, treinos, exercícios, séries sugeridas, agendamentos, exercícios agendados, séries agendadas, anotações diárias e sessões. A versão inicial com `boards` foi substituída após esclarecimento do usuário.
+- Cópias por ocorrência guardam valores próprios; vínculos de origem permitem propagar somente campos alterados nos agendamentos a partir de amanhã. Transações serializadas definem a precedência, sem log de eventos ou timestamps por campo.
+- Exclusão lógica de treinos preserva sua identidade e os registros de hoje/passado; exercícios/séries removidos desvinculam cópias históricas sem apagar seus valores.
+- Agendamentos e anotações passam a referenciar diretamente o usuário. Unicidades cobrem treino por usuário/data e anotação por usuário/data; índice único parcial garante no máximo um programa ativo por usuário, permitindo vários inativos. Limite de 26 treinos não excluídos por programa, bloqueios temporais e isolamento por ancestralidade são regras transacionais da aplicação.
+- Documentadas inicialização única A–D sem repopular programa existente, datas locais com fuso do navegador, ordenação, anotações posteriores e proposta de sessões persistentes revogáveis.
+- Detalhes técnicos submetidos à aprovação: nomes repetidos permitidos e letras comparadas sem diferenciar caixa/espaços externos; listas vazias durante edição; itens locais após itens vinculados ao reordenar pelo modelo; sessões de 24 horas; demais escolhas explicadas em `DATABASE.md`.
+- Revisão solicitada pelo usuário: primeiro programa A–D inicialmente ativo, agendamento de treinos completos apenas do programa ativo e preparação da troca com confirmação para remover futuros do anterior, preservando hoje/histórico.
+- Acrescentada etapa 9 para criação, edição e ativação de outros programas; essa gestão não é antecipada nas etapas 4–7.
+
+### Verificações e limitações
+
+- JSON lido com o parser padrão do Python: aprovado.
+- Verificação estrutural da proposta revisada, sem banco: **10 tabelas e 12 FKs**; todas as colunas de índices, unicidades e referências existem; referências têm aridade compatível; `SET NULL` aponta para campos anuláveis.
+- Conferidas unicidades de agendamento por usuário/data/origem e de anotações por usuário/data; ambos os textos de anotações estão presentes. Conferido índice único parcial de programa ativo, sem unicidade global que limite programas por usuário.
+- Revisão documental cobre as regras aprovadas, preservação de hoje/histórico, remoções estruturais e retomada idempotente.
+- Nenhuma tabela foi criada, nenhum SQL foi executado e nenhuma dependência de persistência foi adicionada. Testes de integridade real, concorrência e persistência continuam reservados à implementação.
+
+### Estado e ponto de retomada
+
+- Proposta da etapa 3 produzida e verificada documentalmente, aguardando aprovação explícita do usuário. O aceite completo da etapa depende dessa aprovação.
+- Para revisar: ler `docs/DATABASE.md` junto de `docs/schema.json`, especialmente os detalhes técnicos propostos para aprovação.
+- Após aprovação, registrar a decisão e iniciar a etapa 4 somente mediante confirmação. Usar a estrutura aprovada para os dados demonstrativos do frontend, sem implementar a API de persistência antecipadamente.
+- Na etapa 5, implementar somente a persistência mínima de usuários/sessões necessária ao login, conforme esquema aprovado. Na etapa 6, completar a inicialização e as operações do domínio.
 
 ## 4. Frontend demonstrativo
 
 - [ ] Criar `frontend/` com Next.js, TypeScript e exportação estática, sem recursos que exijam servidor Node em produção.
 - [ ] Montar quadro semanal com sete colunas, de segunda-feira a domingo, datas locais e treinos demonstrativos A, B, C e D.
+- [ ] Usar um programa mockado inicialmente ativo e agendamentos por usuário, sem controles de múltiplos programas nesta etapa.
 - [ ] Exibir exercícios e sugestões por série, com repetições e cargas inteiras em kg, em layout adaptado a telas pequenas.
 - [ ] Integrar o build estático ao container e ao FastAPI, substituindo o HTML temporário.
 - [ ] Adicionar testes de componentes e integração da página com dados demonstrativos.
@@ -130,6 +162,7 @@ Aceite: `/` apresenta o quadro de demonstração; assets carregam corretamente e
 ## 5. Login de demonstração
 
 - [ ] Criar endpoints de login, consulta da sessão e logout.
+- [ ] Implementar a persistência mínima de usuários/sessões conforme o esquema aprovado, reutilizável pela inicialização completa da etapa 6.
 - [ ] Usar cookie de sessão HTTP-only e validar as credenciais no backend.
 - [ ] Exibir login antes do quadro e oferecer saída.
 - [ ] Proteger os endpoints privados no servidor, sem depender apenas da interface.
@@ -140,10 +173,11 @@ Aceite: apenas `user` / `password` permite entrar; logout invalida a sessão e b
 ## 6. Persistência e API
 
 - [ ] Criar automaticamente o banco e suas tabelas quando não existirem.
-- [ ] Inicializar o usuário de demonstração, seu quadro e programa com A, B, C e D sem duplicar registros ou sobrescrever dados editados.
-- [ ] Implementar leitura e edição do programa e criação, edição e remoção de treinos e exercícios conforme as regras aprovadas.
+- [ ] Inicializar o usuário de demonstração e seu primeiro programa ativo com A, B, C e D sem duplicar registros, sobrescrever dados editados ou reativar programas existentes.
+- [ ] Implementar leitura e edição do programa inicial e criação, edição e remoção de seus treinos e exercícios; reservar a gestão de outros programas para a etapa 9.
 - [ ] Implementar consulta da semana e inclusão, edição, movimentação, ordenação e remoção de treinos agendados, permitindo vários distintos no mesmo dia, sem horários.
 - [ ] Validar no backend o limite de 26 treinos, a ausência de duplicatas por data e o bloqueio de edição, exclusão e movimentação de registros passados, criação retroativa e movimentação para o passado.
+- [ ] Restringir novos agendamentos de treinos completos ao programa ativo do usuário; consultar o calendário por usuário/data sem filtrar o histórico pelo programa ativo.
 - [ ] Implementar registro de exercícios, inclusão/remoção de séries, repetições e cargas realizadas por série, separado das sugestões, enquanto a data do treino não passou.
 - [ ] Aplicar edições do programa apenas aos agendamentos a partir de amanhã, preservando hoje, histórico e campos personalizados não tocados; em conflitos por campo, prevalece a alteração mais recente. Remover exercícios/séries excluídos no programa mesmo quando personalizados.
 - [ ] Implementar exclusão confirmada do modelo e agendamentos a partir de amanhã, preservando histórico e registro editável de hoje; cancelar não altera nada.
@@ -156,6 +190,7 @@ Aceite: apenas `user` / `password` permite entrar; logout invalida a sessão e b
 - [ ] Testar bloqueio da anotação original na virada do dia, edição e persistência do campo separado “Anotações posteriores” e preservação da anotação original, inclusive em dias sem treino.
 - [ ] Testar séries com repetições/cargas distintas, carga zero, rejeição de decimais, duplicatas por dia inclusive ao mover, ordenação e limite de 26 treinos.
 - [ ] Testar sugestão C para A/B/D, liberação de A após renomeação e manutenção de exclusões após reinicialização.
+- [ ] Testar com fixtures vários programas por usuário, rejeição de dois ativos, isolamento de usuários e recusa de agendamentos a partir de programa inativo, sem implementar controles de gestão.
 
 Aceite: operações persistem no SQLite, histórico é preservado conforme as regras aprovadas, erros retornam respostas apropriadas e dados de outro usuário não ficam acessíveis.
 
@@ -163,6 +198,7 @@ Aceite: operações persistem no SQLite, histórico é preservado conforme as re
 
 - [ ] Substituir os dados demonstrativos por chamadas à API.
 - [ ] Permitir adicionar vários treinos distintos a um dia, ordená-los sem horário e registrar exercícios, séries, repetições e cargas enquanto a data não passou.
+- [ ] Oferecer somente treinos do programa ativo ao agendar, mantendo visíveis registros preservados de outros programas; não oferecer gestão de múltiplos programas antes da etapa 9.
 - [ ] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
 - [ ] Permitir editar o programa, criar treinos com a primeira letra disponível e editar livremente nomes e exercícios; bloquear criação ao atingir 26 treinos.
 - [ ] Bloquear edição, exclusão e movimentação de treinos passados, criação retroativa e movimentação para o passado na interface; apresentar confirmação ao excluir um treino do programa.
@@ -177,7 +213,7 @@ Aceite: fluxo completo funciona no container e mantém os dados após recarga e 
 
 ## 8. Acesso pela rede local
 
-Executar apenas após concluir as etapas anteriores.
+Executar apenas após concluir as etapas anteriores. A melhoria de gestão de programas permanece reservada à etapa 9, posterior a esta.
 
 - [ ] Definir a configuração de acesso na rede local e revisar os riscos do login fixo antes de habilitá-la.
 - [ ] Disponibilizar configuração explícita para publicar a porta na interface de rede do host, preservando a opção restrita ao próprio computador.
@@ -187,3 +223,20 @@ Executar apenas após concluir as etapas anteriores.
 - [ ] Confirmar que a configuração restrita ao próprio computador continua funcionando.
 
 Aceite: acesso funciona em outro dispositivo da rede local, os endpoints privados seguem protegidos e as limitações de segurança do login fixo estão documentadas.
+
+## 9. Gestão de múltiplos programas
+
+Melhoria posterior ao MVP inicial e à etapa de rede local. A estrutura de dados já deve estar preparada nas etapas anteriores; os controles abaixo não são implementados antecipadamente.
+
+- [ ] Implementar listagem, criação e edição de programas do usuário, com identificação do ativo e acesso aos treinos de cada programa.
+- [ ] Permitir criar/editar treinos e exercícios nos programas, mantendo limite de 26 treinos não excluídos e sugestão de letras independente por programa.
+- [ ] Implementar ativação de um programa por vez com transação atômica e respeito ao índice único parcial.
+- [ ] Ao trocar o ativo, apresentar confirmação para remover os agendamentos do programa anterior a partir de amanhã; cancelar não altera nada.
+- [ ] Na confirmação, desativar o anterior, ativar o escolhido e remover somente os futuros do anterior, preservando hoje, histórico, dados de outros programas e anotações.
+- [ ] Continuar permitindo o registro dos valores de hoje após desativar seu programa, sem permitir novos agendamentos a partir dele.
+- [ ] Atualizar interface e API para agendar treinos completos somente do programa ativo, sem criar agendamentos automaticamente ao ativar.
+- [ ] Testar criação/edição, limite por programa, cancelamento/confirmação da troca, ativações concorrentes, isolamento de usuários, bloqueio de treino inativo e preservação de hoje/histórico/anotações.
+- [ ] Testar persistência do programa ativo após reiniciar, sem reativar nem recriar o programa mockado.
+- [ ] Atualizar documentação e registrar verificações e limitações. Exclusão de programas não faz parte desta etapa.
+
+Aceite: o usuário gerencia vários programas, mantém no máximo um ativo e agenda apenas seus treinos, com troca confirmada preservando hoje e o histórico e removendo somente os futuros do programa anterior.

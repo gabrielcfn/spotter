@@ -1,0 +1,176 @@
+{
+  "format": "spotter-relational-proposal",
+  "version": 1,
+  "status": "pending_user_approval",
+  "description": "Proposta relacional, não JSON Schema nem migração executável. Regras complementares em DATABASE.md.",
+  "database": {
+    "engine": "SQLite",
+    "path_in_container": "/data/spotter.sqlite3",
+    "foreign_keys": true,
+    "strict_tables": true,
+    "date_format": "YYYY-MM-DD",
+    "timestamp_format": "UTC ISO 8601",
+    "id_policy": "INTEGER PRIMARY KEY AUTOINCREMENT; identidades não são reutilizadas"
+  },
+  "tables": {
+    "users": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "username": "TEXT NOT NULL",
+        "created_at": "TEXT NOT NULL"
+      },
+      "unique": [["username"]],
+      "checks": ["length(trim(username)) > 0"]
+    },
+    "programs": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "user_id": "INTEGER NOT NULL",
+        "name": "TEXT NOT NULL",
+        "is_active": "INTEGER NOT NULL DEFAULT 0",
+        "seeded_at": "TEXT"
+      },
+      "checks": ["length(trim(name)) > 0", "is_active IN (0, 1)"],
+      "indexes": [["user_id"]],
+      "partial_unique_indexes": [
+        {"columns": ["user_id"], "where": "is_active = 1"}
+      ],
+      "foreign_keys": [
+        {"columns": ["user_id"], "table": "users", "references": ["id"], "on_delete": "RESTRICT"}
+      ]
+    },
+    "workouts": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "program_id": "INTEGER NOT NULL",
+        "name": "TEXT NOT NULL",
+        "position": "INTEGER NOT NULL",
+        "deleted_at": "TEXT"
+      },
+      "checks": ["length(trim(name)) > 0", "position >= 0"],
+      "indexes": [["program_id", "deleted_at", "position"]],
+      "foreign_keys": [
+        {"columns": ["program_id"], "table": "programs", "references": ["id"], "on_delete": "RESTRICT"}
+      ]
+    },
+    "exercises": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "workout_id": "INTEGER NOT NULL",
+        "name": "TEXT NOT NULL",
+        "position": "INTEGER NOT NULL"
+      },
+      "checks": ["length(trim(name)) > 0", "position >= 0"],
+      "indexes": [["workout_id", "position"]],
+      "foreign_keys": [
+        {"columns": ["workout_id"], "table": "workouts", "references": ["id"], "on_delete": "RESTRICT"}
+      ]
+    },
+    "exercise_sets": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "exercise_id": "INTEGER NOT NULL",
+        "position": "INTEGER NOT NULL",
+        "reps": "INTEGER NOT NULL",
+        "weight_kg": "INTEGER NOT NULL"
+      },
+      "checks": ["position >= 0", "reps >= 1", "weight_kg >= 0"],
+      "indexes": [["exercise_id", "position"]],
+      "foreign_keys": [
+        {"columns": ["exercise_id"], "table": "exercises", "references": ["id"], "on_delete": "CASCADE"}
+      ]
+    },
+    "scheduled_workouts": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "user_id": "INTEGER NOT NULL",
+        "source_workout_id": "INTEGER NOT NULL",
+        "date": "TEXT NOT NULL",
+        "position": "INTEGER NOT NULL",
+        "name": "TEXT NOT NULL"
+      },
+      "unique": [["user_id", "date", "source_workout_id"]],
+      "checks": ["position >= 0", "length(trim(name)) > 0"],
+      "indexes": [["user_id", "date", "position"], ["source_workout_id", "date"]],
+      "foreign_keys": [
+        {"columns": ["user_id"], "table": "users", "references": ["id"], "on_delete": "RESTRICT"},
+        {"columns": ["source_workout_id"], "table": "workouts", "references": ["id"], "on_delete": "RESTRICT"}
+      ]
+    },
+    "scheduled_exercises": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "scheduled_workout_id": "INTEGER NOT NULL",
+        "source_exercise_id": "INTEGER",
+        "name": "TEXT NOT NULL",
+        "position": "INTEGER NOT NULL"
+      },
+      "unique": [["scheduled_workout_id", "source_exercise_id"]],
+      "checks": ["length(trim(name)) > 0", "position >= 0"],
+      "indexes": [["scheduled_workout_id", "position"], ["source_exercise_id"]],
+      "foreign_keys": [
+        {"columns": ["scheduled_workout_id"], "table": "scheduled_workouts", "references": ["id"], "on_delete": "CASCADE"},
+        {"columns": ["source_exercise_id"], "table": "exercises", "references": ["id"], "on_delete": "SET NULL"}
+      ]
+    },
+    "scheduled_sets": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "scheduled_exercise_id": "INTEGER NOT NULL",
+        "source_set_id": "INTEGER",
+        "position": "INTEGER NOT NULL",
+        "reps": "INTEGER NOT NULL",
+        "weight_kg": "INTEGER NOT NULL"
+      },
+      "unique": [["scheduled_exercise_id", "source_set_id"]],
+      "checks": ["position >= 0", "reps >= 1", "weight_kg >= 0"],
+      "indexes": [["scheduled_exercise_id", "position"], ["source_set_id"]],
+      "foreign_keys": [
+        {"columns": ["scheduled_exercise_id"], "table": "scheduled_exercises", "references": ["id"], "on_delete": "CASCADE"},
+        {"columns": ["source_set_id"], "table": "exercise_sets", "references": ["id"], "on_delete": "SET NULL"}
+      ]
+    },
+    "daily_notes": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "user_id": "INTEGER NOT NULL",
+        "date": "TEXT NOT NULL",
+        "original_text": "TEXT NOT NULL DEFAULT ''",
+        "later_text": "TEXT NOT NULL DEFAULT ''"
+      },
+      "unique": [["user_id", "date"]],
+      "foreign_keys": [
+        {"columns": ["user_id"], "table": "users", "references": ["id"], "on_delete": "RESTRICT"}
+      ]
+    },
+    "sessions": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "user_id": "INTEGER NOT NULL",
+        "token_hash": "TEXT NOT NULL",
+        "expires_at": "TEXT NOT NULL"
+      },
+      "unique": [["token_hash"]],
+      "indexes": [["expires_at"], ["user_id"]],
+      "foreign_keys": [
+        {"columns": ["user_id"], "table": "users", "references": ["id"], "on_delete": "CASCADE"}
+      ]
+    }
+  },
+  "application_rules": {
+    "ownership": "Validar ancestralidade e usuário autenticado de todos os IDs; FKs isoladas não garantem isolamento.",
+    "program_limit": "Diversos por usuário, no máximo um ativo; até 26 workouts com deleted_at IS NULL por programa.",
+    "active_program": "Novos agendamentos de treinos completos apenas do programa ativo do usuário. Controles de múltiplos programas reservados à etapa 9.",
+    "program_switch": "Confirmar troca e remoção dos agendamentos do programa anterior a partir de amanhã na mesma transação; preservar hoje/passado. Cancelar não altera nada.",
+    "names": "Primeira letra A-Z não usada como nome; renomear libera a letra; nomes personalizados não são identificadores.",
+    "ordering": "Posições inteiras a partir de zero, normalizadas por lista em transação; leitura por position, id.",
+    "dates": "Validar datas reais e fuso IANA informado pelo navegador; calcular hoje no backend com seu relógio.",
+    "history": "Proibir alterações em treinos passados, criação retroativa e destino passado ao mover.",
+    "propagation": "PATCH por campos efetivamente alterados; propagar somente para date > hoje, atomicamente.",
+    "structural_removal": "Excluir cópias futuras vinculadas antes de remover exercício/série do programa; desvincular snapshots de hoje/passado por SET NULL.",
+    "workout_deletion": "Confirmar; excluir agendamentos futuros e marcar deleted_at no modelo, preservando hoje/passado.",
+    "notes": "original_text editável até hoje inclusive; later_text editável apenas em datas passadas.",
+    "seed": "Criar user e primeiro programa A-D ativo em transação somente se não houver programa do usuário; não repopular, duplicar nem reativar programas existentes.",
+    "sessions": "Token aleatório opaco em cookie HTTP-only, hash SHA-256 no banco; logout remove sessão; expiração proposta de 24 horas."
+  }
+}

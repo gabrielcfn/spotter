@@ -9,6 +9,8 @@ This project is building a Gym Training Management App. Key features:
 - The workouts on the calendar board can be moved with drag and drop, and edited
 - The user can add comments on a particular workout day
 - Each program contains multiple workouts, and each workout contains multiple exercises.
+- A user can own multiple programs, with at most one active. Schedule complete workouts, not individual exercises, only from the active program for today or a future date.
+- Switching the active program requires confirmation to remove the previous program's entries from tomorrow onward; preserve today and history. Canceling changes nothing.
 - Start with a mock program containing workouts A, B, C and D; these are initial data, not a limit of four workouts.
 - Suggest the first available alphabet letter for new workout names (A through Z), filling gaps. Renaming A to "Peito" makes A available again. Allow at most 26 workouts per program; disable creation at the limit and enforce it in the backend. The user can freely edit names and exercises.
 - Workouts provide suggested exercises, sets, reps and weight. Calendar entries allow recording the actual exercises, reps and weight for that day.
@@ -24,13 +26,13 @@ This project is building a Gym Training Management App. Key features:
 
 For the MVP, there will only be a user sign in (hardcoded to 'user' and 'password') but the database will support multiple users for future.
 
-For the MVP, there will only be 1 training board per signed in user.
+The board is a weekly view of the user's scheduled workouts and notes, not a separate database entity.
 
-For the MVP, there will only be 1 training program per signed in user, initially populated with 4 mock workouts (A, B, C and D), with at most 26 workouts.
+For the initial MVP, provide one mock program, initially active with workouts A, B, C and D. The database must already support multiple programs per user, at most one active, and at most 26 non-deleted workouts per program. Creating and managing additional programs, including activation controls, belongs to the dedicated final stage 9, not the initial MVP.
 
 For the MVP, this will run locally (in a docker container)
 
-Initially expose the app only on the host computer. Local network access must be implemented in a separate, dedicated stage after all other planned stages are complete; do not expose it to the internet.
+Initially expose the app only on the host computer. Local network access belongs to dedicated stage 8 after the initial MVP stages; program management follows in stage 9. Do not expose the app to the internet.
 
 ## Technical Decisions
 
@@ -43,7 +45,9 @@ Initially expose the app only on the host computer. Local network access must be
 
 ## Starting Point
 
-Stage 2 infrastructure is implemented: FastAPI in `backend/`, temporary HTML and assets, Dockerfile, Compose and start/stop scripts. No database, authentication or Next.js frontend yet. Docker runtime verification remains blocked by unavailable WSL integration; see `docs/PLAN.md`.
+Stage 2 infrastructure is implemented: FastAPI in `backend/`, temporary HTML and assets, Dockerfile, Compose and start/stop scripts. The user resolved Docker access and reported successful manual operation, authorizing stage 3. No database, authentication or Next.js frontend yet.
+
+Stage 3 proposes the database in `docs/schema.json` and `docs/DATABASE.md`, pending explicit user approval. The JSON is a relational design document, not an executable migration or JSON Schema. Do not implement the database or start stage 4 until the relevant approvals.
 
 Commands from the repository root:
 - Linux/macOS: `./scripts/start.sh` and `./scripts/stop.sh`.
