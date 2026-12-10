@@ -8,9 +8,17 @@ This project is building a Gym Training Management App. Key features:
 - The user can add workouts to a day according the their program
 - The workouts on the calendar board can be moved with drag and drop, and edited
 - The user can add comments on a particular workout day
-- The user is able to add a new program with new workouts
-- Workouts have a list of exercises with sets, reps and weight.
-- The user should be able to set the weight he used that day for that exercise inside the workout
+- Each program contains multiple workouts, and each workout contains multiple exercises.
+- Start with a mock program containing workouts A, B, C and D; these are initial data, not a limit of four workouts.
+- Suggest the first available alphabet letter for new workout names (A through Z), filling gaps. Renaming A to "Peito" makes A available again. Allow at most 26 workouts per program; disable creation at the limit and enforce it in the backend. The user can freely edit names and exercises.
+- Workouts provide suggested exercises, sets, reps and weight. Calendar entries allow recording the actual exercises, reps and weight for that day.
+- Weight is recorded per set, in whole kilograms, and can be zero. Repetitions are a fixed integer, not a range.
+- Editing a program workout updates only entries from tomorrow onward, never today's or past entries. Apply updates per field of each exercise/set: preserve individual changes to untouched fields; the most recent change wins for conflicting fields. Removing an exercise/set from the program also removes it from future entries, even if customized.
+- Past workout records cannot be edited, deleted or moved. Do not create backdated entries or move today's/future entries into the past. While the workout date has not passed, daily records allow adding/removing sets and recording different repetitions and weights per set.
+- A day can contain multiple distinct workouts, ordered without a time or period field. The same program workout cannot be scheduled twice on the same date. Drag and drop moves a scheduled workout; it does not copy it.
+- Deleting a program workout requires confirmation and removes the template and entries from tomorrow onward, without affecting other workouts. Preserve past history and today's entry; today's data remain editable normally. Canceling the confirmation makes no changes.
+- Each date has a daily note, including dates without workouts. Once the date has passed, lock the original note and allow a separate editable field labeled "Anotações posteriores" for that date, not a list of individual addenda.
+- Weeks start on Monday, use the browser's local date as reference, and support navigation between weeks.
 
 ## Limitations
 
@@ -18,9 +26,11 @@ For the MVP, there will only be a user sign in (hardcoded to 'user' and 'passwor
 
 For the MVP, there will only be 1 training board per signed in user.
 
-For the MVP, there will only be 1 training program with 4 workouts per signed in user.
+For the MVP, there will only be 1 training program per signed in user, initially populated with 4 mock workouts (A, B, C and D), with at most 26 workouts.
 
 For the MVP, this will run locally (in a docker container)
+
+Initially expose the app only on the host computer. Local network access must be implemented in a separate, dedicated stage after all other planned stages are complete; do not expose it to the internet.
 
 ## Technical Decisions
 

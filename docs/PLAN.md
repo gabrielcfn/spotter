@@ -1,29 +1,138 @@
-# High level steps for project
+# Plano de desenvolvimento
 
-Part 1: Plan
+## Escopo e decisões
 
-Enrich this document to plan out each of these parts in detail, with substeps listed out as a checklist to be checked off by the agent, and with tests and success critieria for each. Also create an AGENTS.md file inside directories that are worked on as you go describing the existing code there. Ensure the user checks and approves the plan.
+- Aplicação local: Next.js com exportação estática, servida pelo FastAPI.
+- Um container Docker, com build do frontend em estágio separado e Python gerenciado com `uv`.
+- SQLite em volume persistente; sem serviços externos.
+- Login de demonstração com `user` / `password`; modelo preparado para múltiplos usuários.
+- Um quadro e um programa por usuário no MVP. Inicializar um programa mockado com quatro treinos: A, B, C e D. Quatro é a quantidade inicial; o limite é de 26 treinos por programa.
+- Um programa contém diversos treinos; cada treino contém diversos exercícios. Nomes e exercícios são livremente editáveis.
+- Ao criar um treino, sugerir a primeira letra disponível de A a Z, preenchendo lacunas: A, B e D sugerem C. Renomear A para “Peito” libera A novamente. Ao atingir 26 treinos, bloquear o botão de criação e novas inclusões no backend.
+- O treino do programa fornece sugestões. No calendário, permitir registrar exercícios, repetições e cargas efetivamente realizados naquele dia.
+- Carga por série, em kg inteiros, permitindo zero; repetições em número inteiro fixo, sem intervalos.
+- Alterar um treino do programa atualiza apenas agendamentos a partir de amanhã; não altera hoje nem o passado. Aplicar por campo de cada exercício/série: preservar personalizações nos campos não tocados; nos campos em conflito, prevalece a alteração mais recente. Remover exercício/série no programa também o remove dos agendamentos futuros, mesmo se personalizado.
+- Registros de treinos passados não podem ser editados, excluídos nem movidos. Proibir criação retroativa de agendamentos e movimentação de hoje/futuro para datas passadas. Enquanto a data do treino não passou, permitir adicionar/remover séries e registrar repetições e cargas diferentes por série.
+- Um dia pode conter diversos treinos distintos, ordenados sem campo de horário/período. Proibir o mesmo treino do programa duas vezes na mesma data, inclusive ao mover.
+- Arrastar move o agendamento, sem copiá-lo.
+- Excluir um treino do programa exige confirmação para remover o modelo e seus agendamentos a partir de amanhã, sem afetar outros treinos. Preservar o histórico e o agendamento de hoje, cujos dados continuam editáveis normalmente. Cancelar a confirmação não altera nada.
+- Uma anotação diária por data, mesmo sem treino naquele dia. Quando a data passar, bloquear a anotação original e disponibilizar um único campo separado e editável, “Anotações posteriores”, para aquela data; não usar lista de adendos.
+- Semana de segunda-feira a domingo, com a data local do navegador como referência e navegação entre semanas.
+- Interface em português, seguindo a paleta do `AGENTS.md` principal.
+- Dependências estáveis atuais, versões registradas nos arquivos de lock.
+- Manter a implementação simples, sem funcionalidades fora do MVP.
+- Acesso inicialmente restrito ao próprio computador. Disponibilização na rede local em etapa dedicada, após as demais; sem exposição à internet.
 
-Part 2: Scaffolding
+## Definições pendentes
 
-Set up the Docker infrastructure, the backend in backend/ with FastAPI, and write the start and stop scripts in the scripts/ directory. This should serve example static HTML to confirm that a 'hello world' example works running locally and also make an API call.
+- Nenhuma definição funcional pendente identificada nesta revisão. A aprovação do plano para implementação e a aprovação específica da modelagem continuam necessárias.
 
-Part 3: Add in Frontend
+## 1. Planejamento
 
-Now update so that the frontend is statically built and served, so that the app has the demo workout week board displayed at /. Comprehensive unit and integration tests.
+- [x] Inspecionar o projeto e suas instruções.
+- [x] Detalhar etapas, testes e critérios de aceite neste documento.
+- [x] Registrar as respostas do usuário e revisar a sequência das etapas.
+- [x] Resolver as definições pendentes.
+- [ ] Obter aprovação do usuário antes de implementar.
+- [ ] Criar ou atualizar `AGENTS.md` nos diretórios trabalhados, descrevendo o código existente e os comandos relevantes.
 
-Part 4: Add in a fake user sign in experience
+Aceite: regras pendentes resolvidas e plano aprovado pelo usuário. A modelagem de dados terá aprovação específica na etapa 3.
 
-Now update so that on first hitting /, you need to log in with dummy credentials ("user", "password") in order to see the workout app, and you can log out. Comprehensive tests.
+## 2. Infraestrutura e backend inicial
 
-Part 5: Database modeling
+- [ ] Criar `backend/` com FastAPI, configuração Python e lock do `uv`.
+- [ ] Disponibilizar `GET /api/health` e uma página HTML temporária em `/` que consulte essa API.
+- [ ] Criar Dockerfile, `.dockerignore` e Compose com porta publicada apenas no loopback do host e volume de dados.
+- [ ] Criar scripts de início e parada para Linux/macOS e Windows em `scripts/`.
+- [ ] Documentar execução e testes em um README mínimo.
+- [ ] Testar resposta da API, página inicial e separação entre rotas de API e arquivos estáticos.
+- [ ] Validar build e inicialização com Docker, quando disponível.
 
-Now propose a database schema for the workout app, saving it as JSON. Document the database approach in docs/ and get user sign off.
+Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemplo e o resultado da chamada à API; parar o serviço não apaga dados.
 
-Part 6: Backend
+## 3. Modelagem do banco
 
-Now add API routes to allow the backend to read and change the workout week for a given user; test this thoroughly with backend unit tests. The database should be created if it doesn't exist.
+- [ ] Propor esquema em `docs/schema.json`.
+- [ ] Documentar em `docs/DATABASE.md` entidades, relacionamentos, restrições, inicialização e persistência.
+- [ ] Separar sugestões do programa, agendamentos e dados realizados por exercício e por série.
+- [ ] Modelar atualização apenas a partir de amanhã, preservação de hoje e do histórico e precedência por campo de exercício/série; remoção estrutural no programa prevalece nos agendamentos futuros, inclusive personalizados.
+- [ ] Cobrir usuários, quadro, programa, treinos, exercícios, séries, agendamentos, anotação diária e anotações retrospectivas separadas.
+- [ ] Definir inicialização idempotente do programa mockado com A, B, C e D, sem sobrescrever edições do usuário nem recriar treinos excluídos.
+- [ ] Definir validações de datas locais, ordenação diária sem horário, séries, repetições e cargas inteiras não negativas.
+- [ ] Modelar unicidade de treino do programa por data e quadro, incluindo movimentações, e limite de 26 treinos por programa.
+- [ ] Definir sugestão da primeira letra disponível de A a Z, liberação por renomeação e remoção com confirmação, preservando histórico e agendamento de hoje sem depender da existência do modelo excluído.
+- [ ] Obter aprovação do usuário antes de implementar o esquema.
 
-Part 7: Frontend + Backend
+Aceite: esquema JSON válido, relacionamentos e regras documentados e aprovados antes da implementação do banco e das sessões que dependam dele.
 
-Now have the frontend actually use the backend API, so that the app is a proper persistent Kanban board. Test very throughly.
+## 4. Frontend demonstrativo
+
+- [ ] Criar `frontend/` com Next.js, TypeScript e exportação estática, sem recursos que exijam servidor Node em produção.
+- [ ] Montar quadro semanal com sete colunas, de segunda-feira a domingo, datas locais e treinos demonstrativos A, B, C e D.
+- [ ] Exibir exercícios e sugestões por série, com repetições e cargas inteiras em kg, em layout adaptado a telas pequenas.
+- [ ] Integrar o build estático ao container e ao FastAPI, substituindo o HTML temporário.
+- [ ] Adicionar testes de componentes e integração da página com dados demonstrativos.
+- [ ] Validar build, verificação de tipos e entrega dos assets pelo FastAPI.
+
+Aceite: `/` apresenta o quadro de demonstração; assets carregam corretamente e o container não precisa de Node em execução.
+
+## 5. Login de demonstração
+
+- [ ] Criar endpoints de login, consulta da sessão e logout.
+- [ ] Usar cookie de sessão HTTP-only e validar as credenciais no backend.
+- [ ] Exibir login antes do quadro e oferecer saída.
+- [ ] Proteger os endpoints privados no servidor, sem depender apenas da interface.
+- [ ] Testar credenciais válidas e inválidas, acesso sem sessão, sessão após recarregar e logout.
+
+Aceite: apenas `user` / `password` permite entrar; logout invalida a sessão e bloqueia novos acessos privados.
+
+## 6. Persistência e API
+
+- [ ] Criar automaticamente o banco e suas tabelas quando não existirem.
+- [ ] Inicializar o usuário de demonstração, seu quadro e programa com A, B, C e D sem duplicar registros ou sobrescrever dados editados.
+- [ ] Implementar leitura e edição do programa e criação, edição e remoção de treinos e exercícios conforme as regras aprovadas.
+- [ ] Implementar consulta da semana e inclusão, edição, movimentação, ordenação e remoção de treinos agendados, permitindo vários distintos no mesmo dia, sem horários.
+- [ ] Validar no backend o limite de 26 treinos, a ausência de duplicatas por data e o bloqueio de edição, exclusão e movimentação de registros passados, criação retroativa e movimentação para o passado.
+- [ ] Implementar registro de exercícios, inclusão/remoção de séries, repetições e cargas realizadas por série, separado das sugestões, enquanto a data do treino não passou.
+- [ ] Aplicar edições do programa apenas aos agendamentos a partir de amanhã, preservando hoje, histórico e campos personalizados não tocados; em conflitos por campo, prevalece a alteração mais recente. Remover exercícios/séries excluídos no programa mesmo quando personalizados.
+- [ ] Implementar exclusão confirmada do modelo e agendamentos a partir de amanhã, preservando histórico e registro editável de hoje; cancelar não altera nada.
+- [ ] Implementar anotação diária, bloqueada após a data passar, e um campo separado e editável “Anotações posteriores” por data passada, inclusive sem agendamentos.
+- [ ] Validar entradas e restringir consultas e alterações ao usuário autenticado.
+- [ ] Testar com SQLite temporário: inicialização repetida, operações CRUD, nomes sugeridos, datas, limites semanais, múltiplos treinos diários, cargas, anotações, isolamento de usuários e persistência após reabrir o banco.
+- [ ] Testar fronteira hoje/amanhã e virada do dia local, atualização por campo, precedência de alterações, preservação de campos personalizados não tocados e remoção de exercícios/séries personalizados excluídos no programa.
+- [ ] Testar bloqueio de edição, exclusão e movimentação do passado, criação retroativa e movimentação para o passado.
+- [ ] Testar exclusão confirmada e cancelada, preservação do histórico e do registro editável de hoje, remoção apenas dos futuros e isolamento dos demais treinos.
+- [ ] Testar bloqueio da anotação original na virada do dia, edição e persistência do campo separado “Anotações posteriores” e preservação da anotação original, inclusive em dias sem treino.
+- [ ] Testar séries com repetições/cargas distintas, carga zero, rejeição de decimais, duplicatas por dia inclusive ao mover, ordenação e limite de 26 treinos.
+- [ ] Testar sugestão C para A/B/D, liberação de A após renomeação e manutenção de exclusões após reinicialização.
+
+Aceite: operações persistem no SQLite, histórico é preservado conforme as regras aprovadas, erros retornam respostas apropriadas e dados de outro usuário não ficam acessíveis.
+
+## 7. Integração completa
+
+- [ ] Substituir os dados demonstrativos por chamadas à API.
+- [ ] Permitir adicionar vários treinos distintos a um dia, ordená-los sem horário e registrar exercícios, séries, repetições e cargas enquanto a data não passou.
+- [ ] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
+- [ ] Permitir editar o programa, criar treinos com a primeira letra disponível e editar livremente nomes e exercícios; bloquear criação ao atingir 26 treinos.
+- [ ] Bloquear edição, exclusão e movimentação de treinos passados, criação retroativa e movimentação para o passado na interface; apresentar confirmação ao excluir um treino do programa.
+- [ ] Integrar anotações diárias e retrospectivas em áreas separadas, inclusive em dias vazios, e navegação semanal.
+- [ ] Exibir estados de carregamento, vazio e erro; refletir alterações confirmadas pelo servidor.
+- [ ] Testar ponta a ponta: login, agendamento, múltiplos treinos diários, movimentação, edição de dados realizados, edição do programa, preservação do histórico, anotação, navegação semanal, recarga e logout.
+- [ ] Validar persistência após reiniciar o container e comportamento em telas pequenas.
+- [ ] Executar testes backend/frontend, verificação de tipos e build de produção.
+- [ ] Atualizar documentação com os comandos finais e limitações do MVP.
+
+Aceite: fluxo completo funciona no container e mantém os dados após recarga e reinício. Verificações não executadas por limitações do ambiente devem ser explicitamente registradas.
+
+## 8. Acesso pela rede local
+
+Executar apenas após concluir as etapas anteriores.
+
+- [ ] Definir a configuração de acesso na rede local e revisar os riscos do login fixo antes de habilitá-la.
+- [ ] Disponibilizar configuração explícita para publicar a porta na interface de rede do host, preservando a opção restrita ao próprio computador.
+- [ ] Revisar cookies de sessão, proteção contra requisições indevidas e funcionamento no mesmo endereço de origem, sem abrir acesso irrestrito entre origens.
+- [ ] Documentar endereço de acesso, configuração necessária de firewall e restrição a uma rede confiável, sem encaminhamento de portas para a internet.
+- [ ] Validar acesso por outro dispositivo na rede, login, agendamento, edição e persistência.
+- [ ] Confirmar que a configuração restrita ao próprio computador continua funcionando.
+
+Aceite: acesso funciona em outro dispositivo da rede local, os endpoints privados seguem protegidos e as limitações de segurança do login fixo estão documentadas.
