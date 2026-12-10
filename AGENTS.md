@@ -43,7 +43,13 @@ Initially expose the app only on the host computer. Local network access must be
 
 ## Starting Point
 
-This is the starting point, the project is not yet designed for the Docker setup.
+Stage 2 infrastructure is implemented: FastAPI in `backend/`, temporary HTML and assets, Dockerfile, Compose and start/stop scripts. No database, authentication or Next.js frontend yet. Docker runtime verification remains blocked by unavailable WSL integration; see `docs/PLAN.md`.
+
+Commands from the repository root:
+- Linux/macOS: `./scripts/start.sh` and `./scripts/stop.sh`.
+- Windows PowerShell: `.\scripts\start.ps1` and `.\scripts\stop.ps1`.
+- Compose configuration: `docker compose config --quiet`.
+- Backend checks from `backend/`: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`.
 
 ## Color Scheme
 

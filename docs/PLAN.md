@@ -52,20 +52,54 @@ Aceite: regras pendentes resolvidas e plano aprovado pelo usuário. A modelagem 
 - Instruções revisadas em `docs/AGENTS.md`; documentação ainda é o único conteúdo funcional do projeto e não há comandos de aplicação a registrar nesta etapa.
 - Regra de execução com parada obrigatória entre etapas registrada no `AGENTS.md` principal e neste documento.
 - Verificação: revisão documental de escopo, sequência e critérios de aceite; testes de aplicação não se aplicam, pois não houve implementação.
-- Estado: etapa 1 concluída, aguardando confirmação do usuário para iniciar a etapa 2.
+- Estado: etapa 1 concluída; início da etapa 2 posteriormente autorizado pelo usuário.
 - Próximo ponto de partida: inspecionar ferramentas disponíveis (Python, `uv`, Docker e Compose), criar infraestrutura e backend inicial conforme a etapa 2. Não implementar banco, frontend ou login nessa etapa.
 
 ## 2. Infraestrutura e backend inicial
 
-- [ ] Criar `backend/` com FastAPI, configuração Python e lock do `uv`.
-- [ ] Disponibilizar `GET /api/health` e uma página HTML temporária em `/` que consulte essa API.
-- [ ] Criar Dockerfile, `.dockerignore` e Compose com porta publicada apenas no loopback do host e volume de dados.
-- [ ] Criar scripts de início e parada para Linux/macOS e Windows em `scripts/`.
-- [ ] Documentar execução e testes em um README mínimo.
-- [ ] Testar resposta da API, página inicial e separação entre rotas de API e arquivos estáticos.
+- [x] Criar `backend/` com FastAPI, configuração Python e lock do `uv`.
+- [x] Disponibilizar `GET /api/health` e uma página HTML temporária em `/` que consulte essa API.
+- [x] Criar Dockerfile, `.dockerignore` e Compose com porta publicada apenas no loopback do host e volume de dados.
+- [x] Criar scripts de início e parada para Linux/macOS e Windows em `scripts/`.
+- [x] Documentar execução e testes em um README mínimo.
+- [x] Testar resposta da API, página inicial e separação entre rotas de API e arquivos estáticos.
 - [ ] Validar build e inicialização com Docker, quando disponível.
 
 Aceite: os scripts iniciam o serviço no próprio computador; `/` mostra o exemplo e o resultado da chamada à API; parar o serviço não apaga dados.
+
+### Registro de execução
+
+- Início da etapa 2 autorizado pelo usuário.
+- Criados `backend/pyproject.toml`, `.python-version` e `uv.lock`: Python 3.14, FastAPI 0.167.0 e Uvicorn 0.56.0; dependências de teste e estilo no grupo `dev`.
+- `backend/app/main.py` oferece `/api/health` com `{"status":"ok"}`, página temporária em `/`, arquivos estáticos em `/assets` e documentação em `/api/docs`. Rotas inexistentes retornam 404, sem fallback HTML para a API.
+- Página em português, com a paleta definida, consulta à API via JavaScript, resultado, estado de falha e botão para repetir a consulta.
+- Dockerfile usa Python 3.14 slim, `uv` 0.13.14, instalação pelo lock sem dependências de desenvolvimento e usuário sem privilégios. Não há Node em execução.
+- `compose.yaml` publica somente `127.0.0.1:8000`, configura healthcheck e reserva `/data` no volume nomeado `spotter_spotter-data`; nenhum esquema ou banco foi criado.
+- Scripts POSIX e PowerShell resolvem o diretório do projeto independentemente do diretório de chamada. Início faz build e aguarda saúde; parada usa `down`, sem remover volumes; erros são propagados.
+- Criados README mínimo, instruções em `backend/AGENTS.md` e atualização das instruções da raiz e de `scripts/`.
+
+### Verificações e limitações
+
+- `uv lock --check` e `uv sync --locked`: aprovados. Testes repetidos após sincronização, sem dependências residuais.
+- `uv run pytest`: **18 testes aprovados**, cobrindo API, página, assets, 404, método inválido, OpenAPI e scripts POSIX/PowerShell com Docker simulado, incluindo falhas e caminhos com espaços.
+- `uv run ruff check .` e `uv run ruff format --check .`: aprovados.
+- Smoke HTTP real com Uvicorn em porta local temporária: página, `/api/health`, JavaScript, CSS e 404 JSON aprovados; servidor encerrado ao terminar.
+- `sh -n scripts/start.sh scripts/stop.sh`: aprovado.
+- `docker compose config --quiet`: aprovado; configuração expandida confirma bind em loopback e volume persistente.
+- `git diff --check`: aprovado.
+- Ajustes baseados em evidência: Starlette emitiu depreciação de `httpx` no TestClient; adotado `httpx2`, recomendado pela versão instalada, sem avisos no teste final. PowerShell 5.1 apresentou incompatibilidade de codificação no texto de sucesso com acento; mensagem do script Windows passou a usar texto ASCII.
+- Docker: `docker info` e `./scripts/start.sh` falharam porque o Docker Desktop não disponibiliza o daemon nesta distribuição WSL. Não foi possível executar build, healthcheck no container, parada real ou teste de persistência do volume.
+- Navegador: tentativa de usar Playwright temporariamente bloqueada por ausência de `libatomic.so.1` no ambiente. O JavaScript da página não foi executado em navegador; assets e integração HTTP foram verificados, mas confirmação visual e fluxo de erro/repetição no navegador permanecem pendentes.
+- `uv` foi instalado em `/tmp/opencode/spotter-tools` para esta execução, sem alterar o PATH do shell. Python 3.14 foi obtido pelo `uv`; esses executáveis não são arquivos do projeto.
+- macOS não foi testado diretamente; os scripts POSIX foram executados no Linux com Docker simulado. PowerShell 5.1 foi executado via integração Windows, também com Docker simulado.
+
+### Estado e ponto de retomada
+
+- Etapa 2 implementada, com validação parcial por limitações do ambiente; não declarar o aceite integral antes de validar o container e a página no navegador.
+- Para retomar: habilitar a integração da distribuição no Docker Desktop, confirmar `docker info` e executar `./scripts/start.sh`. Abrir `http://127.0.0.1:8000`, confirmar a resposta da API e testar “Consultar novamente”.
+- Validar persistência sem antecipar o banco: criar um arquivo de teste em `/data` pelo container, parar e iniciar pelos scripts e confirmar que o arquivo permanece; remover somente esse arquivo de teste depois.
+- Registrar os resultados e marcar a validação Docker apenas após executá-la.
+- Parar e aguardar confirmação do usuário antes da etapa 3. Próxima etapa: produzir apenas `docs/schema.json` e `docs/DATABASE.md` para aprovação, sem implementar o banco.
 
 ## 3. Modelagem do banco
 
