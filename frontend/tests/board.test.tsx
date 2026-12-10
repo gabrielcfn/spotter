@@ -1,8 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Home from "../app/page";
+import { TrainingBoard } from "../components/training-board";
 import { WorkoutCard } from "../components/workout-card";
 import { demoProgram } from "../lib/demo";
+
+function Board() {
+  return <TrainingBoard username="user" onLogout={vi.fn()} loggingOut={false} />;
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -12,7 +16,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("página demonstrativa", () => {
   it("mostra programa ativo, sete dias locais, hoje e quatro treinos", () => {
-    render(<Home />);
+    render(<Board />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sua semana, seu ritmo.");
     expect(screen.getByRole("heading", { name: "Programa inicial" })).toBeInTheDocument();
     const days = screen.getByRole("region", { name: /Dias da semana/ }).querySelectorAll(".day-column");
@@ -20,12 +24,12 @@ describe("página demonstrativa", () => {
     expect(days[0]).toHaveAccessibleName("segunda-feira, 7 de dezembro");
     expect(days[3].querySelector("time")).toHaveAttribute("aria-current", "date");
     expect(screen.getAllByRole("article")).toHaveLength(4);
-    expect(screen.getByText(/Nada é salvo nesta versão/)).toBeInTheDocument();
+    expect(screen.getByText(/treinos de exemplo não são salvos/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /adicionar|editar|entrar/i })).not.toBeInTheDocument();
   });
 
   it("navega entre semanas e volta para hoje sem mover os dados de exemplo", () => {
-    render(<Home />);
+    render(<Board />);
     fireEvent.click(screen.getByRole("button", { name: "Próxima semana" }));
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(screen.getAllByText("Sem treino agendado")).toHaveLength(7);
@@ -41,7 +45,7 @@ describe("página demonstrativa", () => {
 
   it("suporta vários treinos distintos no domingo", () => {
     vi.setSystemTime(new Date(2026, 11, 13, 10));
-    act(() => { render(<Home />); });
+    act(() => { render(<Board />); });
     const sunday = screen.getByRole("region", { name: /domingo, 13 de dezembro/ });
     expect(within(sunday).getAllByRole("article")).toHaveLength(4);
   });

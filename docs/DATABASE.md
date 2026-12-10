@@ -113,6 +113,8 @@ O registro técnico do modelo fica no banco para manter a identidade de origem e
 
 Proposta para a etapa de login: cookie HTTP-only com token aleatório opaco de 32 bytes; persistir somente SHA-256 do token em `sessions`, com expiração de 24 horas, sem renovação automática. Logout exclui a sessão; tokens vencidos são recusados no servidor. `SameSite=Lax`, caminho `/`; `Secure` quando houver HTTPS. Não armazenar token em localStorage. Proteção de mutações pela validação de origem e revisão específica na etapa de rede local.
 
+Essas decisões de sessão foram implementadas na etapa 5; o restante do domínio ainda aguarda a etapa 6.
+
 O MVP compara `user` / `password` no backend, sem gravar senha em texto no banco. `users` permite múltiplas identidades para isolamento, sem implementar cadastro. Não é autenticação adequada para exposição pública.
 
 Inicialização em transação:
@@ -135,3 +137,16 @@ Nas etapas 6–7, validar desde já que o banco aceita vários programas e rejei
 Nesta etapa verificar somente JSON, coerência das referências e cobertura documental. Não criar banco nem marcar testes de persistência como executados.
 
 Decisões técnicas incluídas na aprovação conceitual: exclusão lógica de treinos, cópias por ocorrência, composição da ordem com itens locais, nomes repetidos/normalização de letras, listas vazias durante edição, fuso do navegador e sessões de 24 horas. A implementação e os testes poderão identificar necessidade de ajustes; mudanças de regra devem voltar à aprovação do usuário.
+
+## Implementação parcial — etapa 5
+
+- `backend/app/database.py` cria apenas `users` e `sessions` em tabelas STRICT com FKs habilitadas, usando `sqlite3` da biblioteca padrão. As dez tabelas de `schema.json` continuam sendo o modelo completo de referência.
+- `PRAGMA user_version = 1` identifica este esquema parcial. Banco novo é inicializado atomicamente; banco sem versão contendo tabelas ou versão desconhecida é recusado sem apagar dados.
+- Usuário `user` é inicializado sem duplicação; programas, treinos e agendamentos ainda não são gravados. A etapa 6 deve acrescentar as tabelas por migração explícita, preservando usuários e sessões válidas.
+- Caminho configurável por `SPOTTER_DATABASE_PATH`: padrão local `backend/data/spotter.sqlite3`, container `/data/spotter.sqlite3` no volume persistente.
+- `/api/login` valida as credenciais fixas e retorna apenas identidade, nunca token no JSON. Token aleatório de 32 bytes codificado em URL fica no cookie `spotter_session`; somente seu hash é persistido.
+- `/api/session` exige sessão válida e retorna somente seu usuário. `/api/logout` remove a sessão no servidor e limpa o cookie; repetir logout sem sessão é permitido.
+- Novo login com cookie anterior revoga aquela sessão e emite novo token. Sessões expiradas são recusadas e removidas ao ocorrer um novo login; não há job ou renovação automática.
+- Login/logout recusam `Origin` diferente da origem da requisição ou `Sec-Fetch-Site: cross-site`. Requisições de ferramentas sem esses headers são permitidas; o serviço continua restrito ao loopback. A API usa `Cache-Control: no-store`.
+- A exportação estática e os mocks são públicos como arquivos; não contêm dados privados do usuário. A proteção de dados reais é feita no servidor via dependência `current_user`, a ser aplicada também nos endpoints de domínio futuros.
+- Verificações realizadas e roteiro manual estão no registro da etapa 5 em `PLAN.md`. Não interpretar testes de sessão como validação das regras de treinos ainda não implementadas.

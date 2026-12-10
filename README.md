@@ -1,6 +1,6 @@
 # Spotter
 
-Aplicação local de treinos, em desenvolvimento. Quadro semanal demonstrativo em Next.js, servido pelo FastAPI. Um programa A–D, exercícios e sugestões por série; ainda sem banco, login ou edição.
+Aplicação local de treinos, em desenvolvimento. Next.js estático servido pelo FastAPI, com login e sessão persistente. Programa A–D, exercícios e sugestões por série ainda demonstrativos, sem edição.
 
 ## Executar
 
@@ -20,9 +20,11 @@ Windows, no PowerShell:
 .\scripts\stop.ps1
 ```
 
-Acesse http://127.0.0.1:8000. A porta 8000 deve estar livre. A parada preserva o volume `spotter_spotter-data`, montado em `/data` para o futuro SQLite; ainda não há gravação de dados. Não use `docker compose down --volumes` se quiser preservar esse volume.
+Acesse http://127.0.0.1:8000 e entre com **`user` / `password`**. A porta 8000 deve estar livre. Use **Sair** para encerrar a sessão.
 
-Navegue pelas semanas e abra “Ver exercícios” nos cards para consultar séries, repetições e kg. Em telas pequenas, deslize o quadro horizontalmente. Os quatro treinos de exemplo ficam de hoje em diante na semana atual; outras semanas estão vazias. Nada é salvo. Node é usado apenas no build, não no container em execução.
+O SQLite é criado automaticamente em `/data/spotter.sqlite3`, com usuários e sessões. A sessão dura 24 horas e permanece após reiniciar; logout a revoga no servidor. A parada preserva o volume `spotter_spotter-data`. Não use `docker compose down --volumes` se quiser manter os dados. Credenciais fixas são apenas para demonstração local; não exponha o serviço à internet.
+
+Navegue pelas semanas e abra “Ver exercícios” nos cards para consultar séries, repetições e kg. Em telas pequenas, deslize o quadro horizontalmente. Os quatro treinos de exemplo ficam de hoje em diante na semana atual; outras semanas estão vazias. Treinos ainda não são salvos. Node é usado apenas no build, não no container em execução.
 
 ## Desenvolvimento
 
@@ -40,7 +42,9 @@ uv sync --locked
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Para desenvolver a interface separadamente, use `npm run dev` em `frontend/` e abra http://127.0.0.1:3000. Reconstrua o frontend para ver mudanças pelo FastAPI na porta 8000.
+Para testar o login integrado, use o build estático pelo FastAPI na porta 8000. `npm run dev` inicia somente o Next.js, sem encaminhar `/api`; não é o fluxo integrado nesta etapa. Reconstrua o frontend após alterá-lo.
+
+Fora do container, o banco fica em `backend/data/spotter.sqlite3`; `SPOTTER_DATABASE_PATH` permite outro caminho. Não remova o banco para atualizar a aplicação: versões incompatíveis exigem migração, sem recriação silenciosa.
 
 Verificações em `frontend/`:
 

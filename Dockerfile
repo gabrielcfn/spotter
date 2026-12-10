@@ -15,6 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_PYTHON_DOWNLOADS=never \
     SPOTTER_FRONTEND_DIR=/app/frontend \
+    SPOTTER_DATABASE_PATH=/data/spotter.sqlite3 \
     PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app

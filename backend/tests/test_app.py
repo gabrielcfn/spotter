@@ -17,7 +17,7 @@ def client(tmp_path):
     assets.mkdir()
     (assets / "app.js").write_text("console.log('Spotter');")
     (assets / "style.css").write_text("body { color: #0e7c7b; }")
-    with TestClient(create_app(tmp_path)) as client:
+    with TestClient(create_app(tmp_path, tmp_path / "spotter.sqlite3")) as client:
         yield client
 
 
@@ -78,11 +78,13 @@ def test_openapi_contains_only_api_endpoints(client):
     response = client.get("/api/openapi.json")
 
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/health"}
+    assert set(response.json()["paths"]) == {"/health", "/login", "/session", "/logout"}
 
 
 def test_api_works_without_frontend_build(tmp_path):
-    with TestClient(create_app(tmp_path / "not-built")) as client:
+    with TestClient(
+        create_app(tmp_path / "not-built", tmp_path / "spotter.sqlite3")
+    ) as client:
         assert client.get("/api/health").json() == {"status": "ok"}
         assert client.get("/api/missing").status_code == 404
 
@@ -91,11 +93,11 @@ def test_api_works_without_frontend_build(tmp_path):
     not (FRONTEND_DIR / "index.html").exists(),
     reason="Executar npm run build em frontend/ para validar a exportação real",
 )
-def test_real_frontend_export():
-    with TestClient(create_app()) as client:
+def test_real_frontend_export(tmp_path):
+    with TestClient(create_app(database_path=tmp_path / "spotter.sqlite3")) as client:
         response = client.get("/")
         assert response.status_code == 200
-        assert "Quadro semanal" in response.text
+        assert "Verificando sua sessão" in response.text
         assert '<html lang="pt-BR">' in response.text
         assets = set(
             re.findall(r'(?:src|href)="(/_next/[^"]+\.(?:js|css))"', response.text)

@@ -1,5 +1,5 @@
-import { TrainingBoard } from "../components/training-board";
+import { AuthGate } from "../components/auth-gate";
 
 export default function Home() {
-  return <TrainingBoard />;
+  return <AuthGate />;
 }

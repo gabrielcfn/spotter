@@ -16,7 +16,14 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-export function TrainingBoard() {
+type Props = {
+  username: string;
+  onLogout: () => void;
+  loggingOut: boolean;
+  logoutError?: string;
+};
+
+export function TrainingBoard({ username, onLogout, loggingOut, logoutError }: Props) {
   const [today, setToday] = useState<Date | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -53,10 +60,15 @@ export function TrainingBoard() {
           spotter<span className="brand-dot">.</span>
         </Link>
         <span className="header-label">Seu espaço de treino</span>
-        <span className="demo-badge"><span aria-hidden="true" />Demonstração</span>
+        <div className="header-actions">
+          <span className="demo-badge"><span aria-hidden="true" />Demonstração</span>
+          <span className="user-name">{username}</span>
+          <button className="logout-button" onClick={onLogout} disabled={loggingOut}>{loggingOut ? "Saindo…" : "Sair"}</button>
+        </div>
       </header>
 
       <main id="main">
+        {logoutError && <p className="form-error" role="alert">{logoutError}</p>}
         <div className="intro">
           <div>
             <p className="eyebrow">UM DIA DE CADA VEZ</p>
@@ -122,7 +134,7 @@ export function TrainingBoard() {
 
         <aside className="demo-notice">
           <span className="notice-symbol" aria-hidden="true">i</span>
-          <p><strong>Conheça seu novo espaço de treino.</strong> Estes dados são demonstrativos, não uma prescrição. Login, edição e registro dos valores realizados chegam nas próximas etapas. Nada é salvo nesta versão.</p>
+          <p><strong>Conheça seu novo espaço de treino.</strong> Estes dados são demonstrativos, não uma prescrição. Edição e registro dos valores realizados chegam nas próximas etapas. Os treinos de exemplo não são salvos.</p>
         </aside>
         <footer><span>Spotter</span><p>Consistência se constrói um treino de cada vez.</p><span>Feito para o seu ritmo.</span></footer>
       </main>

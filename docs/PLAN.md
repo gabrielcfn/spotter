@@ -195,25 +195,63 @@ Aceite: `/` apresenta o quadro de demonstração; assets carregam corretamente e
 
 ### Estado e ponto de retomada
 
-- Etapa 4 implementada e verificada, aguardando confirmação do usuário antes de iniciar a etapa 5.
+- Etapa 4 implementada, verificada e aprovada pelo usuário após esclarecimento de que edição e drag and drop pertencem às etapas posteriores. Etapa 5 autorizada nessa confirmação.
 - Aplicação deixada em execução em `http://127.0.0.1:8000` para avaliação manual. Pode reconstruir/iniciar com `./scripts/start.sh` e parar com `./scripts/stop.sh`; nenhuma alteração de dados é salva pela demonstração.
 - Roteiro manual: verificar sete colunas e destaque de hoje, abrir “Ver exercícios” nos quatro treinos, conferir séries/repetições/kg e carga zero no treino D; navegar para outra semana vazia e voltar com “Hoje”; em tela estreita, deslizar o quadro horizontalmente.
-- Próximo ponto de partida, somente após confirmação: etapa 5, login `user` / `password`, sessão persistente revogável e proteção dos endpoints privados. Usar a modelagem aprovada para usuários/sessões; não antecipar CRUD de treinos ou gestão de programas.
+- Ponto de partida transmitido à etapa 5: login `user` / `password`, sessão persistente revogável e proteção dos endpoints privados, sem antecipar CRUD de treinos ou gestão de programas.
 
 ## 5. Login de demonstração
 
-- [ ] Criar endpoints de login, consulta da sessão e logout.
-- [ ] Implementar a persistência mínima de usuários/sessões conforme o esquema aprovado, reutilizável pela inicialização completa da etapa 6.
-- [ ] Usar cookie de sessão HTTP-only e validar as credenciais no backend.
-- [ ] Exibir login antes do quadro e oferecer saída.
-- [ ] Proteger os endpoints privados no servidor, sem depender apenas da interface.
-- [ ] Testar credenciais válidas e inválidas, acesso sem sessão, sessão após recarregar e logout.
+- [x] Criar endpoints de login, consulta da sessão e logout.
+- [x] Implementar a persistência mínima de usuários/sessões conforme o esquema aprovado, reutilizável pela inicialização completa da etapa 6.
+- [x] Usar cookie de sessão HTTP-only e validar as credenciais no backend.
+- [x] Exibir login antes do quadro e oferecer saída.
+- [x] Proteger os endpoints privados no servidor, sem depender apenas da interface.
+- [x] Testar credenciais válidas e inválidas, acesso sem sessão, sessão após recarregar e logout.
 
 Aceite: apenas `user` / `password` permite entrar; logout invalida a sessão e bloqueia novos acessos privados.
+
+### Registro de execução
+
+- `backend/app/database.py` usa `sqlite3` da biblioteca padrão, sem novas dependências Python. Inicialização no lifespan cria apenas `users` e `sessions`, com FKs, tabelas STRICT, índices de sessão e `PRAGMA user_version = 1`.
+- Usuário de demonstração inicializado sem duplicação. Bancos existentes com versão desconhecida ou tabelas sem versão reconhecida são recusados sem apagar dados.
+- Caminho configurável por `SPOTTER_DATABASE_PATH`: padrão local `backend/data/spotter.sqlite3`; Docker usa `/data/spotter.sqlite3` no volume existente.
+- `backend/app/auth.py` implementa `POST /api/login`, `GET /api/session` e `POST /api/logout`. Credenciais fixas validadas somente no servidor; senha não é persistida.
+- Cookie `spotter_session` HTTP-only, host-only, `SameSite=Lax`, caminho `/`, expiração de 24 horas e `Secure` sob HTTPS. Token opaco aleatório de 32 bytes; apenas SHA-256 é gravado no banco, nunca o token ou a senha em JSON.
+- Consulta privada usa `Depends(current_user)` e recusa ausência, adulteração, revogação e expiração. Novo login revoga o token anterior enviado pelo cliente; logout remove a sessão no servidor e limpa o cookie, inclusive de forma idempotente.
+- Login/logout validam `Origin` e `Sec-Fetch-Site` contra requisições de outra origem. Chamadas de ferramentas sem esses headers continuam permitidas; sem CORS irrestrito. API responde com `Cache-Control: no-store`.
+- `AuthGate` verifica a sessão antes de renderizar o quadro; apresenta carregamento, login ou falha de consulta com nova tentativa. `LoginForm` tem campos acessíveis, indicação de credenciais de demonstração, envio bloqueado enquanto pendente e erros de acesso/rede.
+- Quadro mostra usuário e botão Sair. A saída só é anunciada após confirmação do servidor; em falha, mantém o estado e permite tentar novamente. Nenhum token é lido em JavaScript nem gravado em localStorage.
+- Ajustados os avisos da demonstração: sessão agora é persistente, mas treinos continuam sendo exemplos não salvos, sem edição, agendamento real ou drag and drop.
+- Atualizados README, instruções da raiz/backend/frontend e `DATABASE.md`, distinguindo o esquema parcial implementado do modelo completo aprovado. O fluxo de desenvolvimento integrado continua sendo exportar e servir tudo pelo FastAPI; o Next dev isolado não encaminha a API.
+
+### Verificações e limitações
+
+- `uv run --locked pytest`: **43 testes aprovados**. Incluem os 22 novos casos de autenticação/banco: credenciais, cookie/hash, HTTPS, sessões entre instâncias, expiração, rotação, revogação/reutilização de token, origem, identidade por sessão, FKs e recusa de versões incompatíveis sem apagar dados.
+- `npm test`: **25 testes aprovados**. Incluem oito novos casos de consulta inicial, login, erro de credenciais/rede, nova tentativa, sessão restaurada, saída confirmada/falha e bloqueio de envio pendente, além dos testes do quadro e datas.
+- `npm run test:browser`: **15 testes aprovados** contra o container, em Chromium desktop, 390 px e 320 px. Login inválido/válido, cookie HTTP-only inacessível via `document.cookie`, ausência de token em localStorage, recarga, logout e tentativa de reutilizar token revogado, além das verificações do quadro.
+- Testes de navegador usam sessões próprias e as revogam ao terminar; não removem usuários nem sessões de outras janelas do usuário.
+- `npm run lint`, `npm run typecheck`, `npm run build`, `uv run ruff check .` e `uv run ruff format --check .`: aprovados.
+- Build Docker e inicialização pelos scripts aprovados. Healthcheck continua público; runtime verificado sem Node, com usuário não root e apenas tabelas `users`/`sessions` na versão 1.
+- Verificação de persistência real: login por HTTP, parada/recriação via scripts e nova consulta usando o mesmo cookie permaneceram autenticados. Sessão de teste revogada ao terminar; não foi apagado nenhum dado do usuário.
+- Ajustes baseados nos erros observados: removida opção `exact` não suportada pelo tipo `ByRoleOptions` da Testing Library; no Playwright, o seletor do erro de login foi delimitado pelo texto porque o Next também cria um anúncio de rota com `role=alert`.
+- Mesmas ferramentas e bibliotecas temporárias descritas na etapa 4; Docker acessado com `sg docker -c` devido aos grupos antigos da sessão do agente, sem alterar permissões do sistema.
+- Autenticação fixa serve apenas à demonstração local, não à exposição pública. Ainda sem TLS, cadastro, recuperação de senha ou endurecimento para rede local; essa revisão permanece na etapa 8.
+- Os bundles estáticos e mocks são públicos e não contêm dados reais de treino. A proteção de dados privados é feita na API; todos os futuros endpoints de domínio deverão usar a dependência de autenticação.
+- Navegador validado somente em Chromium; Safari/Firefox e execução nativa no macOS não foram testados.
+
+### Estado e ponto de retomada
+
+- Etapa 5 implementada e verificada, aguardando confirmação do usuário antes da etapa 6.
+- Serviço deixado em execução em `http://127.0.0.1:8000`. Para testar manualmente, abrir uma janela privada: confirmar tela de login; tentar senha incorreta; entrar com `user` / `password`; recarregar e confirmar sessão; clicar Sair e confirmar retorno ao login.
+- Após sair, `/api/session` deve retornar 401 JSON. `/api/health` continua retornando `{"status":"ok"}` sem login.
+- Opcionalmente, entrar, parar e iniciar pelos scripts e recarregar usando o mesmo endereço do navegador; a sessão não expirada deve permanecer. Sair deve continuar revogando o acesso mesmo após recarregar.
+- Próxima etapa somente após confirmação: ampliar o banco por migração explícita da versão 1, preservando usuários/sessões, acrescentar tabelas do domínio, inicializar programa A–D e implementar a API conforme a modelagem aprovada. Não antecipar integração de edição/drag and drop (etapa 7) nem gestão de programas (etapa 9).
 
 ## 6. Persistência e API
 
 - [ ] Criar automaticamente o banco e suas tabelas quando não existirem.
+- [ ] Migrar explicitamente o esquema parcial da etapa 5 (`user_version=1`) para a versão de domínio, preservando usuários e sessões válidas; não apagar/recriar o banco ou o volume.
 - [ ] Inicializar o usuário de demonstração e seu primeiro programa ativo com A, B, C e D sem duplicar registros, sobrescrever dados editados ou reativar programas existentes.
 - [ ] Implementar leitura e edição do programa inicial e criação, edição e remoção de seus treinos e exercícios; reservar a gestão de outros programas para a etapa 9.
 - [ ] Implementar consulta da semana e inclusão, edição, movimentação, ordenação e remoção de treinos agendados, permitindo vários distintos no mesmo dia, sem horários.

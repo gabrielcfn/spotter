@@ -1,5 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  const response = await page.request.post("/api/login", {
+    data: { username: "user", password: "password" },
+  });
+  expect(response.ok()).toBe(true);
+});
+
+test.afterEach(async ({ page }) => {
+  await page.request.post("/api/logout");
+});
+
 test("quadro, expansão, navegação e assets reais pelo FastAPI", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -47,15 +58,20 @@ test("usa a data local, não a data UTC da exportação", async ({ browser, base
   ]) {
     const context = await browser.newContext({ timezoneId, baseURL });
     const page = await context.newPage();
+    await context.request.post("/api/login", {
+      data: { username: "user", password: "password" },
+    });
     await page.clock.install({ time: new Date("2026-12-11T01:00:00Z") });
     await page.goto("/");
     await expect(page.locator('time[aria-current="date"]')).toHaveAttribute("datetime", expected);
+    await context.request.post("/api/logout");
     await context.close();
   }
 });
 
 test("oferece salto para o conteúdo por teclado", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Quadro semanal" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Pular para o conteúdo" })).toBeFocused();
   await page.keyboard.press("Enter");
