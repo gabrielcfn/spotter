@@ -38,6 +38,16 @@
 - Ao concluir cada etapa, parar e aguardar confirmação do usuário antes de iniciar a seguinte.
 - A autorização para trabalhar aprova o plano, mas não elimina as confirmações entre etapas nem a aprovação específica da modelagem.
 
+## Estratégia de testes do MVP
+
+Diretriz solicitada pelo usuário para orientar as próximas etapas:
+
+- Testar apenas fluxos principais e regras críticas: autenticação, persistência e preservação do histórico.
+- Evitar testes de detalhes visuais triviais e variações redundantes.
+- Rodar testes direcionados durante o desenvolvimento e a suíte completa ao concluir a etapa.
+
+Registro: diretriz também adicionada ao `AGENTS.md` principal. Nenhum teste existente foi removido; os resultados históricos das etapas anteriores permanecem registrados.
+
 ## 1. Planejamento
 
 - [x] Inspecionar o projeto e suas instruções.
@@ -293,6 +303,7 @@ Aceite: operações persistem no SQLite, histórico é preservado conforme as re
 ### Verificações e limitações
 
 - `uv run --locked pytest`: **112 testes aprovados**, 69 casos a mais que na etapa 5. Cobrem migração/backup/rollback, correspondência ao esquema aprovado, inicialização, CRUD, snapshots, cargas, notas, ordenação, datas/fusos, bloqueios, conflitos, concorrência, isolamento e limites do armazenamento inteiro.
+- Medição posterior solicitada pelo usuário: cobertura de `backend/app` com Coverage.py temporário, sem alterar dependências/lock/configuração: **98,6% de linhas** (578/586) e **96,4% de ramificações** (108/112), combinado 98,3%. Os 112 testes passaram em 5,72 s nessa execução; frontend e percentual global do projeto não foram medidos. Relatórios temporários em `/tmp/opencode/spotter-coverage*`.
 - Migração 1→2 testada com usuário de ID 42 e sessão existente, preservando ambos; backup permanece na versão 1 e não é recriado após atingir v2. Falha simulada no DDL reverte a migração sem perder os dados legados.
 - Comparação do banco implementado com `docs/schema.json`: dez tabelas, colunas, flags STRICT, FKs, unicidades e índice parcial de programa ativo coerentes.
 - Todas as rotas de domínio foram percorridas sem sessão e recusaram acesso. Fixtures de segundo usuário e de programas inativos comprovam isolamento, rejeição de dois ativos e bloqueio de novos agendamentos inativos, mantendo visíveis os registros preservados do usuário.
@@ -316,18 +327,48 @@ Aceite: operações persistem no SQLite, histórico é preservado conforme as re
 
 ## 7. Integração completa
 
+### Organização do trabalho
+
+Executar os blocos internos abaixo em sequência, sem ampliar o escopo da etapa. Ao terminar cada bloco, registrar aqui as entregas, verificações direcionadas, pendências e ponto de retomada; depois seguir para o próximo bloco, sem exigir aprovação intermediária.
+
+Durante os blocos, testar apenas os fluxos principais e regras críticas afetados, evitando detalhes visuais triviais e variações redundantes. Concentrar a suíte completa e as verificações finais no bloco 7.6.
+
+**A parada para avaliação e aprovação do usuário continua obrigatória ao final da etapa 7, antes de iniciar a etapa 8.** Esta organização não autoriza antecipar o início da etapa 7, que ainda depende da aprovação da etapa 6.
+
+### 7.1. Leitura da API e estados da tela
+
 - [ ] Substituir os dados demonstrativos por chamadas à API.
+- [ ] Enviar o fuso local nas chamadas de domínio e tratar sessão expirada/401.
+- [ ] Exibir estados de carregamento, vazio e erro; refletir alterações confirmadas pelo servidor.
+
+### 7.2. Agendamento e registro dos valores do dia
+
 - [ ] Permitir adicionar vários treinos distintos a um dia, ordená-los sem horário e registrar exercícios, séries, repetições e cargas enquanto a data não passou.
 - [ ] Oferecer somente treinos do programa ativo ao agendar, mantendo visíveis registros preservados de outros programas; não oferecer gestão de múltiplos programas antes da etapa 9.
-- [ ] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
+- [ ] Usar IDs das ocorrências para os valores realizados e bloquear operações retroativas na interface, respeitando as validações do servidor.
+
+### 7.3. Edição do programa e dos treinos
+
 - [ ] Permitir editar o programa, criar treinos com a primeira letra disponível e editar livremente nomes e exercícios; bloquear criação ao atingir 26 treinos.
-- [ ] Bloquear edição, exclusão e movimentação de treinos passados, criação retroativa e movimentação para o passado na interface; apresentar confirmação ao excluir um treino do programa.
+- [ ] Apresentar confirmação ao excluir um treino do programa, preservando hoje/histórico e removendo somente seus agendamentos futuros.
+
+### 7.4. Movimentação e drag and drop
+
+- [ ] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
+- [ ] Bloquear movimentação de treinos passados e destino passado; apresentar conflitos de duplicação sem perder os valores realizados.
+
+### 7.5. Anotações e navegação semanal
+
 - [ ] Integrar anotações diárias e retrospectivas em áreas separadas, inclusive em dias vazios, e navegação semanal.
-- [ ] Exibir estados de carregamento, vazio e erro; refletir alterações confirmadas pelo servidor.
+- [ ] Manter a anotação original bloqueada após a data passar e o campo separado “Anotações posteriores” editável.
+
+### 7.6. Validação final e entrega da etapa
+
 - [ ] Testar ponta a ponta: login, agendamento, múltiplos treinos diários, movimentação, edição de dados realizados, edição do programa, preservação do histórico, anotação, navegação semanal, recarga e logout.
 - [ ] Validar persistência após reiniciar o container e comportamento em telas pequenas.
 - [ ] Executar testes backend/frontend, verificação de tipos e build de produção.
 - [ ] Atualizar documentação com os comandos finais e limitações do MVP.
+- [ ] Apresentar o resultado consolidado e parar para aprovação do usuário, sem iniciar a etapa 8.
 
 Aceite: fluxo completo funciona no container e mantém os dados após recarga e reinício. Verificações não executadas por limitações do ambiente devem ser explicitamente registradas.
 

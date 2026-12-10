@@ -72,9 +72,17 @@ Supporting text / labels - Stone Gray: #6B7280
 3. Be concise. Keep README minimal. IMPORTANT: no emojis ever
 4. When hitting issues, always identify root cause before trying a fix. Do not guess. Prove with evidence, then fix the root cause.
 
+## MVP testing policy
+
+- Test only the main flows and critical rules: authentication, persistence and history preservation.
+- Avoid tests for trivial visual details and redundant variations.
+- Run targeted tests during development and the complete suite at the end of each stage.
+
 ## Working documentation
 
 All documents for planning and executing this project will be in the docs/ directory.
 Please review the docs/PLAN.md document before proceeding.
 
 Work one stage at a time. Record changes, verification results, limitations and the next starting point in `docs/PLAN.md`. At the end of each stage, stop and wait for the user's confirmation before starting the next. The database model also requires explicit approval before implementation.
+
+For stage 7, follow the smaller sequential internal blocks in `docs/PLAN.md`. Record progress and run targeted checks after each block; intermediate approvals are not required. Run the complete suite at the final block, then stop for user approval before stage 8. This does not bypass the approval required to start stage 7.
