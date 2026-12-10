@@ -5,6 +5,7 @@
 - Etapa 5: `AuthGate` consulta `/api/session` antes de mostrar o quadro; `LoginForm` envia credenciais ao backend; logout só anuncia sucesso após confirmação do servidor. `lib/auth.ts` concentra as chamadas.
 - Sessão somente por cookie HTTP-only, com `credentials: "same-origin"`; nunca persistir tokens em localStorage.
 - Treinos permanecem demonstrativos, sem edição, agendamento real, drag and drop ou persistência de domínio antes das etapas correspondentes.
+- A API persistente de domínio já existe na etapa 6 (`docs/API.md`), mas a tela continua com os mocks até a etapa 7. Ao integrar, enviar `X-Timezone`, usar IDs das ocorrências para valores diários e tratar 401 sem expor dados privados.
 - Sem entidade de quadro no modelo de dados. Fixtures são por usuário, com cópias de exercícios/séries por ocorrência.
 - Datas locais calculadas no navegador após hidratação; não usar `toISOString()` para datas do calendário.
 - Com Node 26 LTS, a partir de `frontend/`: `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.

@@ -242,36 +242,77 @@ Aceite: apenas `user` / `password` permite entrar; logout invalida a sessão e b
 
 ### Estado e ponto de retomada
 
-- Etapa 5 implementada e verificada, aguardando confirmação do usuário antes da etapa 6.
+- Etapa 5 implementada, verificada e aprovada pelo usuário, que autorizou expressamente o início da etapa 6.
 - Serviço deixado em execução em `http://127.0.0.1:8000`. Para testar manualmente, abrir uma janela privada: confirmar tela de login; tentar senha incorreta; entrar com `user` / `password`; recarregar e confirmar sessão; clicar Sair e confirmar retorno ao login.
 - Após sair, `/api/session` deve retornar 401 JSON. `/api/health` continua retornando `{"status":"ok"}` sem login.
 - Opcionalmente, entrar, parar e iniciar pelos scripts e recarregar usando o mesmo endereço do navegador; a sessão não expirada deve permanecer. Sair deve continuar revogando o acesso mesmo após recarregar.
-- Próxima etapa somente após confirmação: ampliar o banco por migração explícita da versão 1, preservando usuários/sessões, acrescentar tabelas do domínio, inicializar programa A–D e implementar a API conforme a modelagem aprovada. Não antecipar integração de edição/drag and drop (etapa 7) nem gestão de programas (etapa 9).
+- Ponto de partida transmitido à etapa 6: ampliar o banco por migração explícita da versão 1, preservando usuários/sessões, acrescentar tabelas do domínio, inicializar programa A–D e implementar a API conforme a modelagem aprovada. Não antecipar integração de edição/drag and drop (etapa 7) nem gestão de programas (etapa 9).
 
 ## 6. Persistência e API
 
-- [ ] Criar automaticamente o banco e suas tabelas quando não existirem.
-- [ ] Migrar explicitamente o esquema parcial da etapa 5 (`user_version=1`) para a versão de domínio, preservando usuários e sessões válidas; não apagar/recriar o banco ou o volume.
-- [ ] Inicializar o usuário de demonstração e seu primeiro programa ativo com A, B, C e D sem duplicar registros, sobrescrever dados editados ou reativar programas existentes.
-- [ ] Implementar leitura e edição do programa inicial e criação, edição e remoção de seus treinos e exercícios; reservar a gestão de outros programas para a etapa 9.
-- [ ] Implementar consulta da semana e inclusão, edição, movimentação, ordenação e remoção de treinos agendados, permitindo vários distintos no mesmo dia, sem horários.
-- [ ] Validar no backend o limite de 26 treinos, a ausência de duplicatas por data e o bloqueio de edição, exclusão e movimentação de registros passados, criação retroativa e movimentação para o passado.
-- [ ] Restringir novos agendamentos de treinos completos ao programa ativo do usuário; consultar o calendário por usuário/data sem filtrar o histórico pelo programa ativo.
-- [ ] Implementar registro de exercícios, inclusão/remoção de séries, repetições e cargas realizadas por série, separado das sugestões, enquanto a data do treino não passou.
-- [ ] Aplicar edições do programa apenas aos agendamentos a partir de amanhã, preservando hoje, histórico e campos personalizados não tocados; em conflitos por campo, prevalece a alteração mais recente. Remover exercícios/séries excluídos no programa mesmo quando personalizados.
-- [ ] Implementar exclusão confirmada do modelo e agendamentos a partir de amanhã, preservando histórico e registro editável de hoje; cancelar não altera nada.
-- [ ] Implementar anotação diária, bloqueada após a data passar, e um campo separado e editável “Anotações posteriores” por data passada, inclusive sem agendamentos.
-- [ ] Validar entradas e restringir consultas e alterações ao usuário autenticado.
-- [ ] Testar com SQLite temporário: inicialização repetida, operações CRUD, nomes sugeridos, datas, limites semanais, múltiplos treinos diários, cargas, anotações, isolamento de usuários e persistência após reabrir o banco.
-- [ ] Testar fronteira hoje/amanhã e virada do dia local, atualização por campo, precedência de alterações, preservação de campos personalizados não tocados e remoção de exercícios/séries personalizados excluídos no programa.
-- [ ] Testar bloqueio de edição, exclusão e movimentação do passado, criação retroativa e movimentação para o passado.
-- [ ] Testar exclusão confirmada e cancelada, preservação do histórico e do registro editável de hoje, remoção apenas dos futuros e isolamento dos demais treinos.
-- [ ] Testar bloqueio da anotação original na virada do dia, edição e persistência do campo separado “Anotações posteriores” e preservação da anotação original, inclusive em dias sem treino.
-- [ ] Testar séries com repetições/cargas distintas, carga zero, rejeição de decimais, duplicatas por dia inclusive ao mover, ordenação e limite de 26 treinos.
-- [ ] Testar sugestão C para A/B/D, liberação de A após renomeação e manutenção de exclusões após reinicialização.
-- [ ] Testar com fixtures vários programas por usuário, rejeição de dois ativos, isolamento de usuários e recusa de agendamentos a partir de programa inativo, sem implementar controles de gestão.
+- [x] Criar automaticamente o banco e suas tabelas quando não existirem.
+- [x] Migrar explicitamente o esquema parcial da etapa 5 (`user_version=1`) para a versão de domínio, preservando usuários e sessões válidas; não apagar/recriar o banco ou o volume.
+- [x] Inicializar o usuário de demonstração e seu primeiro programa ativo com A, B, C e D sem duplicar registros, sobrescrever dados editados ou reativar programas existentes.
+- [x] Implementar leitura e edição do programa inicial e criação, edição e remoção de seus treinos e exercícios; reservar a gestão de outros programas para a etapa 9.
+- [x] Implementar consulta da semana e inclusão, edição, movimentação, ordenação e remoção de treinos agendados, permitindo vários distintos no mesmo dia, sem horários.
+- [x] Validar no backend o limite de 26 treinos, a ausência de duplicatas por data e o bloqueio de edição, exclusão e movimentação de registros passados, criação retroativa e movimentação para o passado.
+- [x] Restringir novos agendamentos de treinos completos ao programa ativo do usuário; consultar o calendário por usuário/data sem filtrar o histórico pelo programa ativo.
+- [x] Implementar registro de exercícios, inclusão/remoção de séries, repetições e cargas realizadas por série, separado das sugestões, enquanto a data do treino não passou.
+- [x] Aplicar edições do programa apenas aos agendamentos a partir de amanhã, preservando hoje, histórico e campos personalizados não tocados; em conflitos por campo, prevalece a alteração mais recente. Remover exercícios/séries excluídos no programa mesmo quando personalizados.
+- [x] Implementar exclusão confirmada do modelo e agendamentos a partir de amanhã, preservando histórico e registro editável de hoje; cancelar não altera nada.
+- [x] Implementar anotação diária, bloqueada após a data passar, e um campo separado e editável “Anotações posteriores” por data passada, inclusive sem agendamentos.
+- [x] Validar entradas e restringir consultas e alterações ao usuário autenticado.
+- [x] Testar com SQLite temporário: inicialização repetida, operações CRUD, nomes sugeridos, datas, limites semanais, múltiplos treinos diários, cargas, anotações, isolamento de usuários e persistência após reabrir o banco.
+- [x] Testar fronteira hoje/amanhã e virada do dia local, atualização por campo, precedência de alterações, preservação de campos personalizados não tocados e remoção de exercícios/séries personalizados excluídos no programa.
+- [x] Testar bloqueio de edição, exclusão e movimentação do passado, criação retroativa e movimentação para o passado.
+- [x] Testar exclusão confirmada e cancelada, preservação do histórico e do registro editável de hoje, remoção apenas dos futuros e isolamento dos demais treinos.
+- [x] Testar bloqueio da anotação original na virada do dia, edição e persistência do campo separado “Anotações posteriores” e preservação da anotação original, inclusive em dias sem treino.
+- [x] Testar séries com repetições/cargas distintas, carga zero, rejeição de decimais, duplicatas por dia inclusive ao mover, ordenação e limite de 26 treinos.
+- [x] Testar sugestão C para A/B/D, liberação de A após renomeação e manutenção de exclusões após reinicialização.
+- [x] Testar com fixtures vários programas por usuário, rejeição de dois ativos, isolamento de usuários e recusa de agendamentos a partir de programa inativo, sem implementar controles de gestão.
 
 Aceite: operações persistem no SQLite, histórico é preservado conforme as regras aprovadas, erros retornam respostas apropriadas e dados de outro usuário não ficam acessíveis.
+
+### Registro de execução
+
+- Migração explícita 1→2 em `backend/app/database.py` e `app/migrations.py`, com oito novas tabelas, índices e FKs, preservando usuários/sessões. Banco novo inicializa até a versão 2.
+- Antes de migrar banco v1, cria backup consistente via API do SQLite em `spotter.v1-<uuid>.sqlite3` no mesmo diretório, sem sobrescrever ou apagar backups. Migração e seed são transacionais; versões desconhecidas continuam recusadas.
+- `app/seed.py` inicializa o primeiro programa ativo com A–D, 12 exercícios e 36 séries sugeridas, sem agendar datas. Inicialização repetida não duplica, repopula ou reativa programas existentes, nem recria treinos excluídos.
+- `app/training_models.py` valida campos, datas ISO reais, nomes, inteiros estritos e alterações parciais. `app/training_store.py` concentra regras SQL; `app/training_api.py` expõe rotas autenticadas, validando origem e fuso.
+- Leitura/edição do programa ativo; criação, edição, exclusão e ordenação de treinos, exercícios e séries. Sugestão da primeira letra livre com limite transacional de 26 treinos não excluídos.
+- Calendário por usuário/data, sem entidade de quadro: consulta semanal, inclusão de cópias, edição, movimentação sem duplicar, ordenação e remoção. Identidades e valores da ocorrência são preservados ao mover.
+- Exercícios/séries locais por ocorrência, com kg/repetições por série; valores não alteram o programa. Campos não tocados sobrevivem à propagação; alterações posteriores do mesmo campo no programa prevalecem somente a partir de amanhã.
+- Remoção estrutural do programa elimina cópias futuras vinculadas, mesmo personalizadas; hoje/passado conservam seus valores com desvinculação técnica por FK `SET NULL`. Cópias removidas individualmente não são recriadas por edições posteriores.
+- Exclusão de treino exige `confirm=true`; preserva hoje/histórico e remove somente seus agendamentos futuros. Cancelar ou omitir confirmação não altera dados.
+- Bloqueio de mutações passadas inclui exercícios, séries e ordenação; também bloqueia criação retroativa e movimentação para o passado. Hoje permanece editável mesmo após excluir o modelo.
+- Anotação original editável até hoje inclusive e campo separado posterior apenas para o passado, sem dependência de agendamentos e sem sobrescrever o campo bloqueado.
+- `X-Timezone` IANA obrigatório no domínio; hoje calculado uma vez por requisição no servidor. Adicionada apenas a dependência Python `tzdata` 2026.6, registrada no lock, para disponibilizar os fusos no container slim.
+- Uma conexão por requisição; transações de leitura para consistência e `BEGIN IMMEDIATE` nas escritas antes das consultas decisórias. Dependência com escopo de função garante commit/rollback antes da resposta.
+- Contrato e roteiro manual em `docs/API.md`; README, `DATABASE.md` e instruções de raiz/backend/frontend atualizados. Nenhuma integração de CRUD/drag and drop na tela foi antecipada.
+
+### Verificações e limitações
+
+- `uv run --locked pytest`: **112 testes aprovados**, 69 casos a mais que na etapa 5. Cobrem migração/backup/rollback, correspondência ao esquema aprovado, inicialização, CRUD, snapshots, cargas, notas, ordenação, datas/fusos, bloqueios, conflitos, concorrência, isolamento e limites do armazenamento inteiro.
+- Migração 1→2 testada com usuário de ID 42 e sessão existente, preservando ambos; backup permanece na versão 1 e não é recriado após atingir v2. Falha simulada no DDL reverte a migração sem perder os dados legados.
+- Comparação do banco implementado com `docs/schema.json`: dez tabelas, colunas, flags STRICT, FKs, unicidades e índice parcial de programa ativo coerentes.
+- Todas as rotas de domínio foram percorridas sem sessão e recusaram acesso. Fixtures de segundo usuário e de programas inativos comprovam isolamento, rejeição de dois ativos e bloqueio de novos agendamentos inativos, mantendo visíveis os registros preservados do usuário.
+- Limite de 26 validado com duas criações concorrentes a partir de 25: apenas um 201 e um 409. Teste de regressão cobre conexão usada sequencialmente por workers diferentes.
+- Causa raiz comprovada durante concorrência: conexão criada em uma thread e rota executada em outra geravam `ProgrammingError`; falha ao fechar/rollback acabava bloqueando outra conexão. Ajustado `check_same_thread=False` na conexão por requisição, mantendo serialização transacional e sem retries para esconder falhas.
+- Validação de armazenamento: reproduzido `OverflowError` ao enviar inteiro maior que a capacidade do SQLite em kg e ID de rota. Payloads e parâmetros agora validam o intervalo de `INTEGER` de 64 bits, com regressões que exigem 422 em vez de erro interno.
+- `npm test`: **25 testes aprovados**; `npm run test:browser`: **15 aprovados** contra o container, incluindo login, sessão, quadro demonstrativo, layout e navegação. Não são testes de integração visual de CRUD, que pertence à etapa 7.
+- `uv lock --check`, `uv run ruff check .`, `uv run ruff format --check .`, `npm run lint`, `npm run typecheck` e `git diff --check`: aprovados. Build Next.js completo validado novamente no estágio Docker.
+- Build Docker e healthcheck aprovados. No container existente, uma sessão obtida antes do build continuou válida após migrar; programa A–D inicializado, semana inicialmente sem agendamentos artificiais e fuso `America/Sao_Paulo` funcionando.
+- Smoke HTTP adicional no runtime Docker usou banco temporário isolado e servidor de teste ligado somente ao loopback interno: agendamento, kg/repetições reais, propagação só de campos tocados, anotação, duplicatas, passado, rejeição de decimais e sessão. Após reiniciar esse servidor, valores e anotações continuaram persistidos.
+- Banco isolado e processo de teste removidos ao terminar; nenhum agendamento/carga/anotação de teste foi criado na base do usuário. Na base real, somente a migração/backup e seed previstos, além de sessões próprias de validação encerradas no final.
+- A interface ainda mostra fixtures, não `/api/week`. Mudanças via API persistem no banco, mas não aparecem nos cards da tela antes da etapa 7. Gestão de múltiplos programas permanece apenas preparada no banco até a etapa 9.
+- Navegador limitado ao Chromium; Safari/Firefox, execução nativa no macOS e acesso por rede local continuam fora das verificações realizadas.
+
+### Estado e ponto de retomada
+
+- Etapa 6 implementada e verificada, aguardando confirmação do usuário para iniciar a etapa 7.
+- Serviço em execução em `http://127.0.0.1:8000`; login `user` / `password`. Para avaliar concretamente o backend, abrir `/api/docs` após login e seguir `docs/API.md`, usando `X-Timezone` e datas retornadas pelo servidor.
+- Não apagar o banco/volume para testar ou corrigir migrações. Backups v1 permanecem no volume; alterações posteriores requerem migração explícita.
+- Próxima etapa: substituir fixtures da interface por chamadas à API, enviar fuso local, usar IDs de ocorrências para dados do dia, tratar 401 e erros de regra, integrar criação/edição/remoção e drag and drop com alternativa acessível. Não implementar gestão de programas antes da etapa 9.
 
 ## 7. Integração completa
 

@@ -4,10 +4,14 @@
 - API sob `/api`; rotas inexistentes não devem retornar a página inicial.
 - API é uma subaplicação montada em `/api`, antes dos arquivos estáticos; `/api` redireciona para `/api/` sem cair no HTML do frontend.
 - Login implementado em `app/auth.py`: `/api/login`, `/api/session`, `/api/logout`. A consulta da sessão exige `Depends(current_user)`; usar a mesma dependência em futuros endpoints privados.
-- `app/database.py` usa `sqlite3` padrão, FKs e tabelas STRICT. Inicialização no lifespan cria somente usuários/sessões, `user_version=1`; etapa 6 deve migrar preservando esses dados.
+- `app/database.py` usa `sqlite3` padrão, FKs e tabelas STRICT. Inicialização migra 1→2 preservando usuários/sessões e cria backup consistente antes de migrar banco v1. Nunca sobrescrever backups.
+- `app/migrations.py` contém DDL de domínio; `app/seed.py` inicializa A–D apenas quando o usuário demo não tem programa, sem agendar datas nem repopular programa existente.
+- `app/training_models.py`, `app/training_store.py` e `app/training_api.py`: validação, regras transacionais e rotas do domínio. Contrato e roteiro em `docs/API.md`.
+- Cada requisição de domínio tem sua conexão e transação, com passagem sequencial entre threads permitida; escritas usam `BEGIN IMMEDIATE`, e commit/rollback ocorre antes da resposta via dependência com escopo de função.
+- Exigir `X-Timezone` IANA nos endpoints de domínio e calcular hoje no servidor; usar `tzdata` para o container slim.
 - Banco em `SPOTTER_DATABASE_PATH`; padrão local `backend/data/spotter.sqlite3`, container `/data/spotter.sqlite3`. Nunca apagar/recriar bancos existentes para contornar incompatibilidade.
 - Credenciais fixas somente no backend, cookie HTTP-only com token opaco, hash SHA-256 no SQLite, expiração de 24 horas e revogação no logout. Mutação de sessão valida Origin/Sec-Fetch-Site; não habilitar CORS irrestrito.
-- Treinos continuam demonstrativos; não implementar persistência do domínio ou controles de programas antes das etapas correspondentes.
+- API de domínio implementada; frontend continua demonstrativo até a etapa 7. Não implementar controles de múltiplos programas antes da etapa 9.
 - Python 3.14 e dependências gerenciadas por `uv`; versionar `uv.lock`.
 - Comandos a partir de `backend/`:
   - Instalar: `uv sync --locked`

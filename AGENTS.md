@@ -45,9 +45,9 @@ Initially expose the app only on the host computer. Local network access belongs
 
 ## Starting Point
 
-Stage 5 is implemented: static Next.js frontend in `frontend/`, served by FastAPI in `backend/`, with login, logout and a weekly demo board. SQLite currently persists users/sessions only; workouts A–D and per-set suggestions remain mocks, with no editing or drag and drop. Docker builds the frontend in a separate Node stage; the running container has Python only.
+Stage 6 is implemented: FastAPI provides authenticated, persistent training/calendar/notes APIs with SQLite schema version 2, migrated from version 1 with backup and preserved users/sessions. See `docs/API.md`. The static Next.js frontend still shows demo workouts; API integration, editing and drag and drop belong to stage 7. Docker runtime remains Python-only.
 
-Stage 3 modeling in `docs/schema.json` and `docs/DATABASE.md` was conceptually approved by the user. The JSON is a relational design document, not an executable migration or JSON Schema. Stage 4 was accepted; stage 5 awaits user confirmation before stage 6 (domain persistence/API). Preserve the existing users/sessions database through an explicit migration in stage 6.
+Stage 3 modeling in `docs/schema.json` and `docs/DATABASE.md` was conceptually approved by the user. The JSON is a relational design document, not an executable migration or JSON Schema. Stage 5 was accepted; stage 6 awaits user confirmation before stage 7. Preserve all existing data through explicit migrations; never reset the database or volume to work around a schema issue.
 
 Commands from the repository root:
 - Linux/macOS: `./scripts/start.sh` and `./scripts/stop.sh`.

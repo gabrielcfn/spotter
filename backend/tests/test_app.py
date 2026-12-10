@@ -78,7 +78,9 @@ def test_openapi_contains_only_api_endpoints(client):
     response = client.get("/api/openapi.json")
 
     assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/health", "/login", "/session", "/logout"}
+    paths = set(response.json()["paths"])
+    assert {"/health", "/login", "/session", "/logout", "/program", "/week"} <= paths
+    assert "/" not in paths
 
 
 def test_api_works_without_frontend_build(tmp_path):

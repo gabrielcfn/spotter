@@ -113,7 +113,7 @@ O registro técnico do modelo fica no banco para manter a identidade de origem e
 
 Proposta para a etapa de login: cookie HTTP-only com token aleatório opaco de 32 bytes; persistir somente SHA-256 do token em `sessions`, com expiração de 24 horas, sem renovação automática. Logout exclui a sessão; tokens vencidos são recusados no servidor. `SameSite=Lax`, caminho `/`; `Secure` quando houver HTTPS. Não armazenar token em localStorage. Proteção de mutações pela validação de origem e revisão específica na etapa de rede local.
 
-Essas decisões de sessão foram implementadas na etapa 5; o restante do domínio ainda aguarda a etapa 6.
+Essas decisões de sessão foram implementadas na etapa 5; o domínio foi acrescentado na etapa 6, descrita ao final deste documento.
 
 O MVP compara `user` / `password` no backend, sem gravar senha em texto no banco. `users` permite múltiplas identidades para isolamento, sem implementar cadastro. Não é autenticação adequada para exposição pública.
 
@@ -134,11 +134,13 @@ Na implementação, testar em SQLite temporário: FKs e restrições, isolamento
 
 Nas etapas 6–7, validar desde já que o banco aceita vários programas e rejeita dois ativos do mesmo usuário, e que a API recusa agendar a partir de programa inativo, usando fixtures sem expor controles extras. Na etapa 9, testar também troca confirmada/cancelada, isolamento entre usuários, preservação de hoje/histórico/anotações, remoção dos futuros apenas do programa anterior e duas ativações concorrentes sem estado parcial.
 
-Nesta etapa verificar somente JSON, coerência das referências e cobertura documental. Não criar banco nem marcar testes de persistência como executados.
+Na etapa 3, a verificação foi somente documental. A implementação e os testes concretos de persistência foram realizados nas etapas 5–6 e registrados no plano.
 
 Decisões técnicas incluídas na aprovação conceitual: exclusão lógica de treinos, cópias por ocorrência, composição da ordem com itens locais, nomes repetidos/normalização de letras, listas vazias durante edição, fuso do navegador e sessões de 24 horas. A implementação e os testes poderão identificar necessidade de ajustes; mudanças de regra devem voltar à aprovação do usuário.
 
 ## Implementação parcial — etapa 5
+
+Registro histórico do esquema inicial; a versão atual é a 2, descrita na próxima seção.
 
 - `backend/app/database.py` cria apenas `users` e `sessions` em tabelas STRICT com FKs habilitadas, usando `sqlite3` da biblioteca padrão. As dez tabelas de `schema.json` continuam sendo o modelo completo de referência.
 - `PRAGMA user_version = 1` identifica este esquema parcial. Banco novo é inicializado atomicamente; banco sem versão contendo tabelas ou versão desconhecida é recusado sem apagar dados.
@@ -150,3 +152,17 @@ Decisões técnicas incluídas na aprovação conceitual: exclusão lógica de t
 - Login/logout recusam `Origin` diferente da origem da requisição ou `Sec-Fetch-Site: cross-site`. Requisições de ferramentas sem esses headers são permitidas; o serviço continua restrito ao loopback. A API usa `Cache-Control: no-store`.
 - A exportação estática e os mocks são públicos como arquivos; não contêm dados privados do usuário. A proteção de dados reais é feita no servidor via dependência `current_user`, a ser aplicada também nos endpoints de domínio futuros.
 - Verificações realizadas e roteiro manual estão no registro da etapa 5 em `PLAN.md`. Não interpretar testes de sessão como validação das regras de treinos ainda não implementadas.
+
+## Implementação do domínio — etapa 6
+
+- `backend/app/migrations.py` acrescenta as oito tabelas de domínio ao esquema de usuários/sessões; banco atual com dez tabelas STRICT, 12 FKs e `user_version=2`, de acordo com `schema.json`.
+- Migração explícita 1→2 em transação, sem recriar usuários ou sessões. Antes de migrar um banco v1, a API de backup do SQLite cria uma cópia consistente no mesmo diretório, como `spotter.v1-<uuid>.sqlite3`; nenhum backup existente é sobrescrito ou apagado automaticamente.
+- Banco novo inicializa diretamente até a versão 2. Versões desconhecidas e bancos sem versão contendo tabelas continuam recusados, sem exclusão de dados.
+- `seed.py` inicializa somente o primeiro programa do usuário de demonstração, ativo com A–D e exercícios/séries determinísticos. Não cria agendamentos; programa existente, vazio ou inativo, não é repopulado nem reativado.
+- `training_models.py` valida payloads, datas, nomes e inteiros estritos. `training_store.py` concentra operações SQL, cópias, preservação do histórico e propagação. `training_api.py` expõe rotas autenticadas e valida origem/fuso; contrato e roteiro manual em `API.md`.
+- Uma conexão por requisição, com `check_same_thread=False` para permitir passagens sequenciais entre workers do FastAPI. Leituras usam snapshot transacional; escritas obtêm `BEGIN IMMEDIATE` antes das leituras decisórias, sem compartilhar conexão entre requisições.
+- A dependência tem escopo de função: commit/rollback e fechamento ocorrem antes de enviar a resposta. O teste de concorrência prova que, com 25 treinos, duas criações concorrentes produzem apenas uma criação e um conflito.
+- Fuso IANA em `X-Timezone` obrigatório no domínio; hoje calculado uma vez por requisição com relógio UTC do servidor. `tzdata` no lock garante disponibilidade dos fusos no container slim.
+- Programa único ativo é garantido por índice único parcial. Calendário/anotações consultados por usuário/data; identificação de programas inativos não oculta hoje/histórico.
+- Valores de ocorrências, notas e alterações do programa persistem entre conexões e reinicializações. Testes verificam inclusive rollback de DDL e dados após falhas simuladas, sem perda da base anterior.
+- Interface permanece mockada até a etapa 7. Controles de múltiplos programas continuam reservados à etapa 9.

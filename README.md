@@ -1,6 +1,6 @@
 # Spotter
 
-Aplicação local de treinos, em desenvolvimento. Next.js estático servido pelo FastAPI, com login e sessão persistente. Programa A–D, exercícios e sugestões por série ainda demonstrativos, sem edição.
+Aplicação local de treinos, em desenvolvimento. Next.js estático servido pelo FastAPI, com login e API persistente de treinos. A interface ainda é demonstrativa; edição e drag and drop pela tela ficam para a etapa 7.
 
 ## Executar
 
@@ -22,9 +22,9 @@ Windows, no PowerShell:
 
 Acesse http://127.0.0.1:8000 e entre com **`user` / `password`**. A porta 8000 deve estar livre. Use **Sair** para encerrar a sessão.
 
-O SQLite é criado automaticamente em `/data/spotter.sqlite3`, com usuários e sessões. A sessão dura 24 horas e permanece após reiniciar; logout a revoga no servidor. A parada preserva o volume `spotter_spotter-data`. Não use `docker compose down --volumes` se quiser manter os dados. Credenciais fixas são apenas para demonstração local; não exponha o serviço à internet.
+O SQLite é criado automaticamente em `/data/spotter.sqlite3`, com programa inicial A–D. A migração da versão anterior preserva usuários/sessões e cria backup no volume. A sessão dura 24 horas; logout a revoga no servidor. A parada preserva `spotter_spotter-data`; não use `docker compose down --volumes` se quiser manter os dados. Credenciais fixas são apenas para demonstração local; não exponha à internet.
 
-Navegue pelas semanas e abra “Ver exercícios” nos cards para consultar séries, repetições e kg. Em telas pequenas, deslize o quadro horizontalmente. Os quatro treinos de exemplo ficam de hoje em diante na semana atual; outras semanas estão vazias. Treinos ainda não são salvos. Node é usado apenas no build, não no container em execução.
+Navegue pelas semanas e abra “Ver exercícios” nos cards. Os exemplos da tela ainda não vêm do banco. Para testar a persistência, use `/api/docs` após login e siga [docs/API.md](docs/API.md); o domínio exige header `X-Timezone`. Node é usado apenas no build, não no container em execução.
 
 ## Desenvolvimento
 

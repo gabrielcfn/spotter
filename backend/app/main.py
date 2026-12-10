@@ -1,13 +1,15 @@
 import os
+import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.auth import router as auth_router
 from app.database import initialize_database
+from app.training_api import router as training_router
 
 FRONTEND_DIR = Path(
     os.environ.get(
@@ -35,6 +37,13 @@ def create_app(
     api = FastAPI(title="Spotter", redoc_url=None)
     api.state.database_path = database_path
     api.include_router(auth_router)
+    api.include_router(training_router)
+
+    @api.exception_handler(sqlite3.IntegrityError)
+    async def integrity_error(request: Request, error: sqlite3.IntegrityError):
+        return JSONResponse(
+            status_code=409, content={"detail": "Conflito com um registro existente."}
+        )
 
     @api.middleware("http")
     async def no_cache(request: Request, call_next):

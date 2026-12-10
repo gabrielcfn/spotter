@@ -101,7 +101,8 @@ def test_session_survives_app_restart_and_seed_is_idempotent(client, db_path):
                 "WHERE type='table' AND name NOT LIKE 'sqlite_%'"
             )
         }
-        assert tables == {"users", "sessions"}
+        assert len(tables) == 10
+        assert {"users", "sessions", "programs", "scheduled_workouts"} <= tables
 
 
 def test_logout_revokes_token_on_server_and_clears_cookie(client):
