@@ -11,7 +11,7 @@
 - Exigir `X-Timezone` IANA nos endpoints de domínio e calcular hoje no servidor; usar `tzdata` para o container slim.
 - Banco em `SPOTTER_DATABASE_PATH`; padrão local `backend/data/spotter.sqlite3`, container `/data/spotter.sqlite3`. Nunca apagar/recriar bancos existentes para contornar incompatibilidade.
 - Credenciais fixas somente no backend, cookie HTTP-only com token opaco, hash SHA-256 no SQLite, expiração de 24 horas e revogação no logout. Mutação de sessão valida Origin/Sec-Fetch-Site; não habilitar CORS irrestrito.
-- API de domínio implementada; frontend continua demonstrativo até a etapa 7. Não implementar controles de múltiplos programas antes da etapa 9.
+- API de domínio integrada ao frontend na etapa 7. Não implementar controles de múltiplos programas antes da etapa 9.
 - Python 3.14 e dependências gerenciadas por `uv`; versionar `uv.lock`.
 - Comandos a partir de `backend/`:
   - Instalar: `uv sync --locked`

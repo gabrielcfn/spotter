@@ -150,7 +150,7 @@ Registro histórico do esquema inicial; a versão atual é a 2, descrita na pró
 - `/api/session` exige sessão válida e retorna somente seu usuário. `/api/logout` remove a sessão no servidor e limpa o cookie; repetir logout sem sessão é permitido.
 - Novo login com cookie anterior revoga aquela sessão e emite novo token. Sessões expiradas são recusadas e removidas ao ocorrer um novo login; não há job ou renovação automática.
 - Login/logout recusam `Origin` diferente da origem da requisição ou `Sec-Fetch-Site: cross-site`. Requisições de ferramentas sem esses headers são permitidas; o serviço continua restrito ao loopback. A API usa `Cache-Control: no-store`.
-- A exportação estática e os mocks são públicos como arquivos; não contêm dados privados do usuário. A proteção de dados reais é feita no servidor via dependência `current_user`, a ser aplicada também nos endpoints de domínio futuros.
+- A exportação estática é pública e não contém dados privados do usuário nem importa os mocks de teste. A proteção de dados reais é feita no servidor via dependência `current_user`, aplicada também nos endpoints de domínio.
 - Verificações realizadas e roteiro manual estão no registro da etapa 5 em `PLAN.md`. Não interpretar testes de sessão como validação das regras de treinos ainda não implementadas.
 
 ## Implementação do domínio — etapa 6
@@ -165,4 +165,4 @@ Registro histórico do esquema inicial; a versão atual é a 2, descrita na pró
 - Fuso IANA em `X-Timezone` obrigatório no domínio; hoje calculado uma vez por requisição com relógio UTC do servidor. `tzdata` no lock garante disponibilidade dos fusos no container slim.
 - Programa único ativo é garantido por índice único parcial. Calendário/anotações consultados por usuário/data; identificação de programas inativos não oculta hoje/histórico.
 - Valores de ocorrências, notas e alterações do programa persistem entre conexões e reinicializações. Testes verificam inclusive rollback de DDL e dados após falhas simuladas, sem perda da base anterior.
-- Interface permanece mockada até a etapa 7. Controles de múltiplos programas continuam reservados à etapa 9.
+- Interface integrada à API na etapa 7, sem mudança do esquema v2. Controles de múltiplos programas continuam reservados à etapa 9.

@@ -1,6 +1,6 @@
 # Spotter
 
-Aplicação local de treinos, em desenvolvimento. Next.js estático servido pelo FastAPI, com login e API persistente de treinos. A interface ainda é demonstrativa; edição e drag and drop pela tela ficam para a etapa 7.
+Aplicação local de treinos. Next.js estático servido pelo FastAPI, com login, calendário, edição e registros persistentes em SQLite.
 
 ## Executar
 
@@ -24,7 +24,9 @@ Acesse http://127.0.0.1:8000 e entre com **`user` / `password`**. A porta 8000 d
 
 O SQLite é criado automaticamente em `/data/spotter.sqlite3`, com programa inicial A–D. A migração da versão anterior preserva usuários/sessões e cria backup no volume. A sessão dura 24 horas; logout a revoga no servidor. A parada preserva `spotter_spotter-data`; não use `docker compose down --volumes` se quiser manter os dados. Credenciais fixas são apenas para demonstração local; não exponha à internet.
 
-Navegue pelas semanas e abra “Ver exercícios” nos cards. Os exemplos da tela ainda não vêm do banco. Para testar a persistência, use `/api/docs` após login e siga [docs/API.md](docs/API.md); o domínio exige header `X-Timezone`. Node é usado apenas no build, não no container em execução.
+Agende treinos pelo seletor de cada dia; abra “Editar registro do dia” para registrar séries, repetições e kg. Arraste para outro dia ou use “Mover para outra data”, inclusive entre semanas. Em “Editar programa e sugestões”, altere os modelos: mudanças afetam apenas amanhã em diante. Dias passados são somente leitura, com campo separado “Anotações posteriores”. Os formulários exigem salvar; rascunhos não são persistidos.
+
+A tela envia o fuso do navegador automaticamente. Contrato da API em [docs/API.md](docs/API.md). Node é usado apenas no build. Acesso pela rede local e gestão de outros programas ficam para etapas posteriores.
 
 ## Desenvolvimento
 
@@ -69,5 +71,7 @@ Testes de navegador, em `frontend/`, com a aplicação reconstruída e iniciada 
 npx playwright install chromium
 npm run test:browser
 ```
+
+Os testes que alteram treinos/notas são pulados por padrão. Para executá-los, inicie o FastAPI com `SPOTTER_DATABASE_PATH` apontando para uma **base exclusiva de testes**, nunca a base/volume do usuário; então execute `SPOTTER_TEST_ISOLATED=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:8000 npm run test:browser` (sintaxe POSIX). Essa variável declara o isolamento, não o cria. Os testes deixam notas e modelos excluídos nessa base e usam um worker para não disputar os mesmos dados.
 
 Plano, validações e próximos passos em `docs/PLAN.md`.

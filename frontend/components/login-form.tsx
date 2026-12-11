@@ -43,7 +43,7 @@ export function LoginForm({ onSuccess }: { onSuccess: (user: SessionUser) => voi
           {error && <p id="login-error" className="form-error" role="alert">{error}</p>}
           <button className="primary-button" type="submit" disabled={pending}>{pending ? "Entrando…" : "Entrar"}</button>
         </form>
-        <div className="login-demo"><strong>Acesso local de demonstração</strong><p>Usuário: <code>user</code> · Senha: <code>password</code></p><small>Os treinos ainda são exemplos. Não use estas credenciais para expor o serviço à internet.</small></div>
+        <div className="login-demo"><strong>Acesso local de demonstração</strong><p>Usuário: <code>user</code> · Senha: <code>password</code></p><small>O programa inicial contém exemplos editáveis. Não exponha o serviço à internet.</small></div>
       </section>
     </main>
   );

@@ -2,6 +2,15 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "../app/page";
 
+// Estes testes isolam autenticação; integração do quadro é coberta separadamente.
+vi.mock("../components/training-board", () => ({
+  TrainingBoard: ({ onLogout, loggingOut, logoutError }: { onLogout: () => void; loggingOut: boolean; logoutError?: string }) => <main>
+    <h2>Quadro semanal</h2>
+    <button disabled={loggingOut} onClick={onLogout}>Sair</button>
+    {logoutError && <p role="alert">{logoutError}</p>}
+  </main>,
+}));
+
 const user = { id: 1, username: "user" };
 
 function response(body: unknown, status = 200) {

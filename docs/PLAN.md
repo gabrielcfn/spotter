@@ -320,7 +320,7 @@ Aceite: operações persistem no SQLite, histórico é preservado conforme as re
 
 ### Estado e ponto de retomada
 
-- Etapa 6 implementada e verificada, aguardando confirmação do usuário para iniciar a etapa 7.
+- Etapa 6 implementada e verificada; continuidade para a etapa 7 autorizada pelo usuário ao solicitar a retomada do desenvolvimento.
 - Serviço em execução em `http://127.0.0.1:8000`; login `user` / `password`. Para avaliar concretamente o backend, abrir `/api/docs` após login e seguir `docs/API.md`, usando `X-Timezone` e datas retornadas pelo servidor.
 - Não apagar o banco/volume para testar ou corrigir migrações. Backups v1 permanecem no volume; alterações posteriores requerem migração explícita.
 - Próxima etapa: substituir fixtures da interface por chamadas à API, enviar fuso local, usar IDs de ocorrências para dados do dia, tratar 401 e erros de regra, integrar criação/edição/remoção e drag and drop com alternativa acessível. Não implementar gestão de programas antes da etapa 9.
@@ -333,44 +333,85 @@ Executar os blocos internos abaixo em sequência, sem ampliar o escopo da etapa.
 
 Durante os blocos, testar apenas os fluxos principais e regras críticas afetados, evitando detalhes visuais triviais e variações redundantes. Concentrar a suíte completa e as verificações finais no bloco 7.6.
 
-**A parada para avaliação e aprovação do usuário continua obrigatória ao final da etapa 7, antes de iniciar a etapa 8.** Esta organização não autoriza antecipar o início da etapa 7, que ainda depende da aprovação da etapa 6.
+**A parada para avaliação e aprovação do usuário continua obrigatória ao final da etapa 7, antes de iniciar a etapa 8.** A continuidade para a etapa 7 foi autorizada pelo usuário; isso não autoriza antecipar a etapa 8.
 
 ### 7.1. Leitura da API e estados da tela
 
-- [ ] Substituir os dados demonstrativos por chamadas à API.
-- [ ] Enviar o fuso local nas chamadas de domínio e tratar sessão expirada/401.
-- [ ] Exibir estados de carregamento, vazio e erro; refletir alterações confirmadas pelo servidor.
+- [x] Substituir os dados demonstrativos por chamadas à API.
+- [x] Enviar o fuso local nas chamadas de domínio e tratar sessão expirada/401.
+- [x] Exibir estados de carregamento, vazio e erro; refletir alterações confirmadas pelo servidor.
+
+Registro 7.1: quadro consulta `/program` e `/week`, envia fuso IANA, abandona respostas canceladas ao navegar e retorna ao login em 401. Estados de carregamento, semana vazia e falha com nova tentativa implementados; removidas fixtures do caminho de produção. Teste direcionado: `npm test -- tests/board.test.tsx`, **2 aprovados**. Node temporário requer `LD_LIBRARY_PATH` das bibliotecas já extraídas em `/tmp/opencode`, pois a execução inicial comprovou ausência de `libatomic.so.1` no sistema. Próximo bloco: agendamento e edição dos valores por ocorrência (7.2).
 
 ### 7.2. Agendamento e registro dos valores do dia
 
-- [ ] Permitir adicionar vários treinos distintos a um dia, ordená-los sem horário e registrar exercícios, séries, repetições e cargas enquanto a data não passou.
-- [ ] Oferecer somente treinos do programa ativo ao agendar, mantendo visíveis registros preservados de outros programas; não oferecer gestão de múltiplos programas antes da etapa 9.
-- [ ] Usar IDs das ocorrências para os valores realizados e bloquear operações retroativas na interface, respeitando as validações do servidor.
+- [x] Permitir adicionar vários treinos distintos a um dia, ordená-los sem horário e registrar exercícios, séries, repetições e cargas enquanto a data não passou.
+- [x] Oferecer somente treinos do programa ativo ao agendar, mantendo visíveis registros preservados de outros programas; não oferecer gestão de múltiplos programas antes da etapa 9.
+- [x] Usar IDs das ocorrências para os valores realizados e bloquear operações retroativas na interface, respeitando as validações do servidor.
+
+Registro 7.2: seleção por dia exclui origens já agendadas; criação, remoção e ordenação diária integradas. Editor usa rotas/IDs de ocorrência, permite nomes, exercícios, séries, repetições e kg inteiros (inclusive zero), com formulário somente de consulta no passado. PATCH envia apenas campos alterados; mutações são serializadas na tela e releitura ocorre após confirmação, sem atualização otimista. Testes direcionados de quadro/editor: **4 aprovados**. Validação real ponta a ponta fica no bloco 7.6. Próximo bloco: edição do programa (7.3).
 
 ### 7.3. Edição do programa e dos treinos
 
-- [ ] Permitir editar o programa, criar treinos com a primeira letra disponível e editar livremente nomes e exercícios; bloquear criação ao atingir 26 treinos.
-- [ ] Apresentar confirmação ao excluir um treino do programa, preservando hoje/histórico e removendo somente seus agendamentos futuros.
+- [x] Permitir editar o programa, criar treinos com a primeira letra disponível e editar livremente nomes e exercícios; bloquear criação ao atingir 26 treinos.
+- [x] Apresentar confirmação ao excluir um treino do programa, preservando hoje/histórico e removendo somente seus agendamentos futuros.
+
+Registro 7.3: editor do programa ativo com nome, criação pela sugestão retornada pelo servidor, nomes livres, exercícios e séries. Criação desabilitada em 26; exclusão exige confirmação explícita na tela, descrevendo preservação de hoje/histórico. Cancelar não chama a API. Formulários reutilizados com rotas distintas para sugestões e ocorrências. Testes direcionados de programa/editor: **4 aprovados**, incluindo cancelamento/confirmação e limite. Próximo bloco: movimentação (7.4).
 
 ### 7.4. Movimentação e drag and drop
 
-- [ ] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
-- [ ] Bloquear movimentação de treinos passados e destino passado; apresentar conflitos de duplicação sem perder os valores realizados.
+- [x] Implementar drag and drop para mover, sem copiar, e alternativa acessível por controles, incluindo movimentação entre semanas.
+- [x] Bloquear movimentação de treinos passados e destino passado; apresentar conflitos de duplicação sem perder os valores realizados.
+
+Registro 7.4: alça nativa de arrastar entre colunas e formulário acessível de destino por data, inclusive fora da semana visível. Ambos usam PATCH da ocorrência, sem recópia. Origem/destino passados bloqueados; modelos excluídos/inativos não oferecem movimentação. Falhas do servidor preservam a tela e apresentam a mensagem de conflito. Teste direcionado da alternativa por data: **1 aprovado**; drag real e duplicação serão exercitados no navegador em 7.6. Próximo bloco: anotações (7.5).
 
 ### 7.5. Anotações e navegação semanal
 
-- [ ] Integrar anotações diárias e retrospectivas em áreas separadas, inclusive em dias vazios, e navegação semanal.
-- [ ] Manter a anotação original bloqueada após a data passar e o campo separado “Anotações posteriores” editável.
+- [x] Integrar anotações diárias e retrospectivas em áreas separadas, inclusive em dias vazios, e navegação semanal.
+- [x] Manter a anotação original bloqueada após a data passar e o campo separado “Anotações posteriores” editável.
+
+Registro 7.5: anotações independentes dos treinos em todos os dias; passado mostra original somente leitura e campo posterior separado, até hoje oferece somente original. PATCH envia apenas o campo autorizado, permitindo limpar com texto vazio. Navegação semanal consulta o servidor e respeita seu hoje no fuso do navegador. Testes direcionados de notas/quadro: **3 aprovados**. Próximo bloco: suíte completa, navegador, produção e persistência (7.6).
 
 ### 7.6. Validação final e entrega da etapa
 
-- [ ] Testar ponta a ponta: login, agendamento, múltiplos treinos diários, movimentação, edição de dados realizados, edição do programa, preservação do histórico, anotação, navegação semanal, recarga e logout.
+- [x] Testar ponta a ponta: login, agendamento, múltiplos treinos diários, movimentação, edição de dados realizados, edição do programa, preservação do histórico, anotação, navegação semanal, recarga e logout.
 - [ ] Validar persistência após reiniciar o container e comportamento em telas pequenas.
-- [ ] Executar testes backend/frontend, verificação de tipos e build de produção.
-- [ ] Atualizar documentação com os comandos finais e limitações do MVP.
-- [ ] Apresentar o resultado consolidado e parar para aprovação do usuário, sem iniciar a etapa 8.
+- [x] Executar testes backend/frontend, verificação de tipos e build de produção.
+- [x] Atualizar documentação com os comandos finais e limitações do MVP.
+- [x] Apresentar o resultado consolidado e parar para aprovação do usuário, sem iniciar a etapa 8.
 
 Aceite: fluxo completo funciona no container e mantém os dados após recarga e reinício. Verificações não executadas por limitações do ambiente devem ser explicitamente registradas.
+
+### Registro da retomada e validação 7.6
+
+- Conferidos os arquivos modificados/não rastreados deixados pela sessão interrompida: blocos 7.1–7.5 implementados, testes de componentes presentes e roteiro de navegador ainda sem resultado final registrado. Mantida essa implementação; nenhuma alteração de banco ou migração foi necessária.
+- Confirmado que a produção não importa mais `lib/demo.ts`; esse arquivo permanece apenas nos testes legados. Quadro, sugestões e valores do dia vêm da API. Ajustados textos ainda demonstrativos no login/card e badge do card para não repetir o nome livre inteiro em uma área estreita.
+- Testes de domínio do navegador exigem declaração explícita `SPOTTER_TEST_ISOLATED=1`; Playwright agora usa um worker nesse modo porque programa/notas são compartilhados. README explica que a variável não cria isolamento: o servidor deve usar uma base exclusiva configurada separadamente.
+- Acrescentado teste de drag real independente do dia da semana, em uma semana futura; verifica mesma ocorrência, mesma série e kg preservados, sem cópia. O teste amplo anterior poderia pular o drag no fim da semana. A primeira execução do novo teste falhou ao usar o centro da coluna alta como destino: diagnóstico de eventos não registrou início/drop nem PATCH; direcionar ao cabeçalho visível da coluna resolveu o gesto automatizado, sem alterar a implementação de movimentação.
+- `npm ci`: instalação reproduzível, zero vulnerabilidades; permanece o aviso de suporte do ESLint 9 já registrado na etapa 4.
+- `npm test`: **29 aprovados**. `npm run lint`, `npm run typecheck` e `npm run build`: aprovados, com exportação estática de produção.
+- `uv lock --check`, `uv run --locked pytest`: **112 aprovados**, incluindo assets reais do novo build, preservação de histórico, datas, migração e autenticação. `uv run --locked ruff check .` e `uv run --locked ruff format --check .`: aprovados.
+- `npm run test:browser`: **22 aprovados e 2 pulados intencionalmente** (drag com mouse somente em desktop; alternativa por data exercitada nos dois tamanhos móveis). Chromium em 1600×1000, 390×844 e 320×740, contra FastAPI local em `127.0.0.1:18000` com exportação real e SQLite exclusivo em `/tmp/opencode/spotter-stage7.sqlite3`.
+- Fluxo real cobriu login/sessão/logout, agendamento e ordem de dois treinos no dia, edição de kg, personalização futura preservada ao alterar reps no modelo, hoje não propagado, conflito de duplicação sem perda, drag, movimento entre semanas, notas em dia vazio/passado, recarga, exclusão cancelada/confirmada e registro de hoje ainda editável após excluir o modelo. Bloqueios e preservação de registros efetivamente passados são também cobertos pela suíte backend; não foi adulterada a data do servidor para fabricar histórico no navegador.
+- Persistência adicional por HTTP: servidor Uvicorn iniciado/encerrado/reiniciado de verdade na porta 18001, usando outra base exclusiva (`/tmp/opencode/spotter-stage7-restart.sqlite3`). Mesma sessão, ocorrência, carga 42 kg e anotação permaneceram; resposta semanal idêntica após reinício. Isso valida reinício do processo, **não substitui o reinício do container**.
+- `docker compose config --quiet`: aprovado. Build/inicialização/reinício Docker desta etapa **não executados**: `docker info` falhou por ausência do pipe `dockerDesktopLinuxEngine`; também não existe `/var/run/docker.sock` nesta distribuição. Solicitado ao usuário iniciar Docker Desktop e habilitar integração WSL. Não alterar permissões nem apagar volumes para contornar essa indisponibilidade.
+- Node 26.15.0, `uv` 0.13.14, Chromium e bibliotecas ausentes foram obtidos/extraídos somente em `/tmp/opencode`, sem instalação no sistema. Testes alteraram somente bases temporárias explícitas, não a base local nem o volume do usuário.
+- Atualizados README, `DATABASE.md` e instruções de raiz/frontend/backend; `git diff --check` aprovado. Servidores locais isolados encerrados após as verificações. Limitações: somente Chromium, sem execução nativa macOS/Windows; formulários salvam explicitamente, não há salvamento de rascunhos nem sincronização automática entre janelas. Rede local e múltiplos programas continuam reservados às etapas 8 e 9.
+
+### Estado e ponto de retomada
+
+- Implementação da etapa 7 e validação local concluídas. **7.6 permanece com pendência de validação Docker**, sem declarar o aceite completo do container.
+- Retomar com Docker Desktop ativo/integrado: reconstruir a imagem e conferir healthcheck/bind loopback; executar testes mutáveis somente em container/base isolados e comprovar que sessão, registros e notas sobrevivem à recriação desse container, nunca apagando o volume existente. Encerrar os serviços isolados ao terminar.
+- Depois registrar o resultado, apresentar a entrega consolidada e aguardar aprovação do usuário antes de iniciar a etapa 8. Não iniciar configuração de rede local nesta retomada.
+
+### Correção da entrega no container após avaliação manual
+
+- Usuário relatou ausência dos controles da etapa 7. Com Docker novamente disponível, comprovado que `spotter-app-1` ainda executava imagem antiga (`c115b6550fa0`): bundles continham `Supino reto` mockado, sem `Agendar`, `Editar` ou rota `/program`. A validação local anterior não havia atualizado o serviço da porta 8000; portanto o roteiro funcional não correspondia à versão que o usuário estava acessando.
+- Executado `./scripts/start.sh`: build de produção e recriação do container aprovados, healthcheck saudável e bind somente `127.0.0.1:8000`. Bundles do container agora contêm “Editar programa e sugestões”, “Agendar treino” e “Editar registro do dia”. Runtime UID 999 e sem Node.
+- Volume `spotter_spotter-data` preservado; nenhum treino ou anotação do usuário foi criado, alterado ou removido. Container/volume preexistentes `spotter-stage7-check` não foram alterados.
+- Navegador contra o serviço real na porta 8000: **15 testes aprovados**, cobrindo login/sessão/logout, leitura do quadro, navegação, assets, fusos e layout desktop/390/320 px. Esses testes usam sessões próprias; não executados testes mutáveis na base do usuário.
+- Serviço atualizado deixado em execução para avaliação; orientar recarga forçada do navegador e conferir o controle “Editar programa e sugestões”. A pendência de 7.6 agora é a validação mutável e persistência após recriação de container **isolado**, não mais o build/início do serviço principal. Etapa 8 não iniciada.
+- Após a atualização do container, usuário confirmou “certo, validado” e autorizou commit e push. Aceite manual registrado sem atribuir resultados individuais não informados: a comprovação automatizada de persistência após recriação de container isolado permanece pendente, conforme acima. Etapa 8 não iniciada; aguardar autorização específica para sua execução.
 
 ## 8. Acesso pela rede local
 

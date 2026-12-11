@@ -1,16 +1,15 @@
-import type { Workout } from "../lib/demo";
+import type { Workout } from "../lib/training";
 
 export function WorkoutCard({ workout }: { workout: Workout }) {
   return (
-    <article className="workout-card" aria-label={`Treino ${workout.name}: ${workout.focus}`}>
+    <article className="workout-card" aria-label={`Treino ${workout.name}`}>
       <div className="workout-heading">
-        <span className="workout-letter" aria-hidden="true">{workout.name}</span>
+        <span className="workout-letter" aria-hidden="true">{workout.name.slice(0, 1)}</span>
         <div>
           <h4>Treino {workout.name}</h4>
-          <p>{workout.focus}</p>
         </div>
       </div>
-      <p className="exercise-count">{workout.exercises.length} exercícios · sugestões por série</p>
+      <p className="exercise-count">{workout.exercises.length} exercícios · registro por série</p>
       <details>
         <summary>Ver exercícios <span aria-hidden="true">+</span></summary>
         <div className="exercise-list">
@@ -27,7 +26,7 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
                     <tr key={set.id}>
                       <th scope="row">{set.position + 1}</th>
                       <td>{set.reps}</td>
-                      <td>{set.weightKg}</td>
+                      <td>{set.weight_kg}</td>
                     </tr>
                   ))}
                 </tbody>

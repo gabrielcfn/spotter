@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchSession, signOut, type SessionUser } from "../lib/auth";
 import { LoginForm } from "./login-form";
 import { TrainingBoard } from "./training-board";
@@ -13,6 +13,10 @@ export function AuthGate() {
   const [attempt, setAttempt] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const sessionExpired = useCallback(() => {
+    setUser(null);
+    setView("anonymous");
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,5 +59,5 @@ export function AuthGate() {
   if (view === "anonymous") {
     return <LoginForm onSuccess={(user) => { setUser(user); setView("authenticated"); }} />;
   }
-  return user && <TrainingBoard username={user.username} onLogout={logout} loggingOut={loggingOut} logoutError={logoutError} />;
+  return user && <TrainingBoard username={user.username} onLogout={logout} loggingOut={loggingOut} logoutError={logoutError} onSessionExpired={sessionExpired} />;
 }
